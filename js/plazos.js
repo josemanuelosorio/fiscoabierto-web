@@ -6,7 +6,10 @@
 // si la fecha cae en uno, el plazo se prorroga al siguiente dia habil). Las
 // vacaciones del SAT no cuentan: para declaraciones esos dias son habiles.
 // No incluye dias que el SAT declare inhabiles por regla (jueves y viernes
-// santos): en esos casos la fecha que da es la mas temprana, nunca la tardia.
+// santos) ni la prorroga de viernes a dia habil del parrafo quinto del art. 12
+// CFF (que aplica solo al pago de contribuciones ante bancos, no a
+// declaraciones sin pago): en esos casos da la fecha mas temprana, nunca la
+// tardia.
 var faPlazo = (function () {
     function lunes(y, m, n) { const d = new Date(y, m, 1); return 1 + (8 - d.getDay()) % 7 + (n - 1) * 7; }
     function inhabil(d) {

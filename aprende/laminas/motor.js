@@ -197,7 +197,13 @@
     };
     const ctl = {
       play() { if (t >= window.FIN) t = 0; corre = true; antes = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(paso); avisa('estado'); },
-      pausa() { corre = false; cancelAnimationFrame(raf); avisa('estado'); },
+      // Con d.t (p. ej. al recargar por cambio de idioma o formato), pinta ese
+      // segundo y queda pausada en vez de reiniciar o saltar al final.
+      pausa(d) {
+        corre = false; cancelAnimationFrame(raf);
+        if (d && Number.isFinite(d.t)) { t = Math.max(0, Math.min(d.t, window.FIN)); seek(t); }
+        avisa('estado');
+      },
       final() { corre = false; cancelAnimationFrame(raf); t = window.FIN; seek(t); avisa('fin'); },
       // Con voz la lámina suelta su reloj: la página le manda el segundo del
       // audio y ella pinta el cuadro que le toca. No avisa su avance, porque
@@ -205,7 +211,7 @@
       // reducido hace lo mismo: la voz se pidió con un toque.
       voz(d) { if (!VOZ) return; oye = true; corre = false; cancelAnimationFrame(raf); t = Math.min(deVoz(d.t), window.FIN); seek(t); },
       // Se quita la voz: la lámina vuelve a su reloj y, si se le pide, sigue sola desde donde iba.
-      sinvoz(d) { oye = false; if (d.sigue && t < window.FIN) ctl.play(); },
+      sinvoz(d) { oye = false; if (d.sigue && t < window.FIN) ctl.play(); else avisa(t >= window.FIN ? 'fin' : 'estado'); },
     };
     // Solo obedece a la pagina que la contiene: otra ventana no puede manejarla.
     window.addEventListener('message', e => { if (e.source !== window.parent) return; const d = e.data; if (d && d.faControl && ctl[d.faControl]) ctl[d.faControl](d); });

@@ -654,7 +654,7 @@ window.faIdioma = { t: t, actual: function () { return currentLanguage; } };
             frame: fig.querySelector('iframe'), boton: fig.querySelector('.ap-play'),
             barra: fig.querySelector('.ap-fill'), descarga: fig.querySelector('.ap-dl'),
             voz: fig.querySelector('.ap-voz'), oye: false,
-            src: '', lista: false, vista: false, quiere: false, corre: false, fin: false, jugada: false, pausaScroll: false
+            src: '', lista: false, vista: false, quiere: false, corre: false, fin: false, jugada: false, pausaScroll: false, t: 0
         };
     });
     // Una sola pista para toda la página. oyendo es la lámina que tiene la voz puesta.
@@ -734,7 +734,11 @@ window.faIdioma = { t: t, actual: function () { return currentLanguage; } };
     });
 
     function cargar(l) {
-        if (l.oye) quitaVoz(l, false);
+        if (l.oye) {
+            var acabo = audio.ended;
+            quitaVoz(l, false);
+            if (!acabo) { l.t = 0; l.barra.style.width = '0'; }
+        }
         var src = 'laminas/' + l.id + '.html?lang=' + I.actual() + (movil.matches ? '&fmt=m' : '');
         l.descarga.setAttribute('href', 'videos/' + l.video + '-' + I.actual() + (movil.matches ? '-m' : '') + '.mp4');
         if (src !== l.src) { l.src = src; l.lista = false; l.corre = false; l.frame.setAttribute('src', src); }
@@ -749,11 +753,13 @@ window.faIdioma = { t: t, actual: function () { return currentLanguage; } };
             l.lista = true;
             // El botón de voz solo existe si esta lámina trae narración en este idioma.
             l.voz.hidden = !(d.voz > 0);
-            // Recién cargada: si había una orden pendiente, arranca. Si no, con
-            // movimiento reducido o si ya se vio (cambio de idioma o de
-            // formato), queda en el diagrama completo.
+            // Recién cargada: si había una orden pendiente, arranca. Si ya
+            // había terminado (o con movimiento reducido antes de reproducirla),
+            // queda en el diagrama completo. Si estaba pausada a la mitad,
+            // conserva el segundo en que iba con el botón en Reproducir.
             if (l.quiere) manda(l, 'play');
-            else if (reducido.matches || l.jugada) manda(l, 'final');
+            else if (l.fin || (reducido.matches && !l.jugada)) manda(l, 'final');
+            else if (l.jugada) manda(l, 'pausa', { t: l.t });
         } else if (d.tipo === 'baja') {
             var destino = document.getElementById(d.a);
             if (destino) destino.scrollIntoView({ behavior: reducido.matches ? 'auto' : 'smooth' });
@@ -767,11 +773,14 @@ window.faIdioma = { t: t, actual: function () { return currentLanguage; } };
             if (audio.paused) suena(); else audio.pause();
         } else if (d.tipo === 't') {
             if (l.oye) return;
+            l.t = d.t;
             l.barra.style.width = (100 * d.t / d.fin) + '%';
         } else if (d.tipo === 'estado' || d.tipo === 'fin') {
             l.corre = d.corre; l.quiere = d.corre; l.fin = d.tipo === 'fin';
+            if (Number.isFinite(d.t)) l.t = d.t;
             if (d.corre) l.jugada = true;
             if (l.fin) l.barra.style.width = l.jugada ? '100%' : '0';
+            else if (!l.oye && d.fin) l.barra.style.width = (100 * l.t / d.fin) + '%';
             pinta(l);
         }
     });

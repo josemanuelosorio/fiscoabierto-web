@@ -134,7 +134,11 @@ const opacidad = (fr, id) => fr.evaluate(id => Number(getComputedStyle(document.
     await ve(p, 'p3'); await p.waitForTimeout(1500);
     await idioma(p, 'en'); await p.waitForTimeout(2500);
     s = await est(p, 'p3'); ok(s.e === 'pause' && s.a === 'Pause', `p3 corriendo sigue corriendo en inglés: ${JSON.stringify(s)}`);
-    s = await est(p, 'p2'); ok(s.e === 'play' && s.a === 'Play', `p2 pausada queda pausada en inglés: ${JSON.stringify(s)}`);
+    // Volver a p2 fuerza que su iframe en inglés cargue también en modo WebKit.
+    await ve(p, 'p2'); await p.waitForTimeout(1500);
+    s = await est(p, 'p2');
+    const c1p2 = await opacidad(marco(p, 'p2'), 'c1');
+    ok(s.e === 'play' && s.a === 'Play' && s.w > 0 && s.w < 100 && c1p2 > 0.9, `p2 pausada queda pausada en inglés donde iba: ${JSON.stringify({ s, c1p2 })}`);
     ok(errores.length === 0, 'sin errores de JS ' + errores.join(' | '));
     await ctx.close();
   }

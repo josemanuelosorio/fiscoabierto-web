@@ -28,6 +28,7 @@ test('declaración mensual: día 17 o el siguiente día hábil (art. 12 CFF)', (
     ['2026-10-20', '2026-11-17', 'ya pasó el de octubre: el de noviembre'],
     ['2026-11-17', '2026-11-17', 'el mismo día del plazo todavía cuenta'],
     ['2026-12-20', '2027-01-18', 'cambio de año: el 17 de enero es domingo'],
+    ['2027-09-10', '2027-09-17', 'el 17 es viernes: se conserva la fecha más temprana (prórroga art. 12 solo para pago en bancos)'],
   ];
   for (const [hoy, esperado, porque] of casos) {
     assert.equal(iso(faPlazo.mensual(dia(hoy))), esperado, hoy + ': ' + porque);
