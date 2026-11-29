@@ -13,10 +13,20 @@
     const nowT = document.getElementById('vidNowT');
     let tituloEspera = null;
     const boton = document.getElementById('vidPlay');
+    const botonVoz = document.getElementById('vidVoz');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = window.matchMedia('(max-width: 600px)');
     // i = capitulo en curso; cur = cual de los dos <video> lo lleva.
     let i = 0, cur = 0, cargado = false, visible = false, pausadoPorScroll = false, espera = null;
+    // Voz. Cada capitulo tiene una version narrada (<video>-<idioma>[-m]-voz.mp4)
+    // que solo se pide con el boton Escuchar: un navegador no deja que algo con
+    // sonido arranque solo, y quien no la pide no descarga nada de mas. Con la
+    // voz puesta el capitulo vuelve a empezar, dura mas (el video espera a que
+    // la voz termine cada rotulo) y el siguiente se carga en el mismo <video>:
+    // en iPhone un video con sonido solo arranca por codigo en el elemento que
+    // ya recibio el toque, asi que no se cruza con el de reserva. Se calla al
+    // salir de pantalla y no vuelve a sonar sola.
+    let voz = false;
     // t() y currentLanguage vienen del script principal; se leen en cada uso.
     function texto(k) { return typeof t === 'function' ? t(k) : ''; }
     function idioma() { return typeof currentLanguage === 'string' ? currentLanguage : 'es'; }
@@ -74,7 +84,8 @@
         }, 180);
     }
     function montar(v, j) {
-        const base = ruta(j);
+        const base = ruta(j) + (voz ? '-voz' : '');
+        v.muted = !voz;
         if (v.dataset.base === base) return;
         v.dataset.base = base;
         v.preload = 'auto';
@@ -90,7 +101,7 @@
     }
     // Mientras corre un capitulo, el <video> de reserva baja el siguiente.
     function precargar() {
-        if (ultimo()) return;
+        if (voz || ultimo()) return;
         montar(reserva(), i + 1);
     }
     function cargar(correr) {
@@ -110,7 +121,7 @@
     function ir(j, correr) {
         clearTimeout(espera); espera = null;
         if (cargado && j === i) { actual().currentTime = 0; if (correr) reproducir(); pintarBoton(); return; }
-        const listo = cargado && reserva().dataset.base === ruta(j);
+        const listo = !voz && cargado && reserva().dataset.base === ruta(j);
         if (listo) { actual().pause(); cur = 1 - cur; }
         i = j;
         cargar(correr);
@@ -124,8 +135,22 @@
         pintarBoton();
     }
     function esActual(e) { return e.target === actual(); }
+    // Pone o quita la voz. El capitulo en curso vuelve a empezar en la otra
+    // version; corre si lo pidio un toque, y si no (cambio de idioma) conserva
+    // lo que hacia. El video de reserva se vacia: lo que traia es de la otra version.
+    function ponerVoz(si, correr) {
+        voz = si;
+        botonVoz.setAttribute('aria-pressed', si ? 'true' : 'false');
+        clearTimeout(espera); espera = null;
+        pausadoPorScroll = false;
+        const r = reserva();
+        r.pause(); r.muted = true; r.dataset.base = ''; r.removeAttribute('src'); r.load();
+        actual().dataset.base = '';
+        cargar(correr);
+    }
 
     boton.addEventListener('click', alternar);
+    botonVoz.addEventListener('click', function () { ponerVoz(!voz, true); });
     caps.forEach(function (c, j) { c.addEventListener('click', function () { ir(j, true); }); });
     vids.forEach(function (v) {
         v.addEventListener('click', alternar);
@@ -144,6 +169,8 @@
             if (!ultimo()) espera = setTimeout(function () { espera = null; ir(i + 1, visible); }, 900);
             pintarBoton();
         });
+        // Si la version narrada no carga, el capitulo sigue sin voz.
+        v.addEventListener('error', function (e) { if (voz && esActual(e)) ponerVoz(false, true); });
         ['play', 'pause', 'emptied'].forEach(function (ev) {
             v.addEventListener(ev, function (e) { if (esActual(e)) pintarBoton(); });
         });
@@ -157,7 +184,11 @@
         cargar(corria);
     }
     // setLanguage avisa cuando currentLanguage ya cambio.
-    document.addEventListener('idioma', recargar);
+    // Con la voz puesta, el cambio de idioma la quita: la que sonaba era la del otro.
+    document.addEventListener('idioma', function () {
+        if (voz && cargado) ponerVoz(false, !actual().paused);
+        else recargar();
+    });
     if (narrow.addEventListener) narrow.addEventListener('change', recargar);
     pintarCapitulos();
     pintarBoton();
@@ -174,10 +205,11 @@
         if (!cargado) cargar(false);
         const v = actual();
         if (visible) {
-            if (reduced.matches) return;
+            // Con voz no arranca ni sigue solo: lo que suena lo pide un toque.
+            if (reduced.matches || voz) return;
             if (pausadoPorScroll || (i === 0 && v.paused && v.currentTime === 0)) { pausadoPorScroll = false; reproducir(); }
         } else if (!v.paused) {
-            pausadoPorScroll = true;
+            pausadoPorScroll = !voz;
             v.pause();
         }
     }, { threshold: 0.6 }).observe(frame);

@@ -2,7 +2,7 @@
 //
 // Grupos:
 //   node        solo necesitan node: unitarias, arranque, cifras, idioma, CSS
-//               muerto, tuteo, voz de las láminas
+//               muerto, tuteo, voz de las láminas y de los videos del inicio
 //   navegador   necesitan Playwright (Chromium) o html-validate: calculadora,
 //               idioma en el DOM real y validación HTML
 //   laminas     los controles de las láminas de /aprende (tres minutos)
@@ -29,6 +29,7 @@ const GRUPOS = {
     ['node', 'tools/css-muerto.js', 'aprende/index.html'],
     ['node', 'tools/usted.js'],
     ['node', 'tools/voz.js'],
+    ['node', 'tools/voz-inicio.js'],
   ],
   navegador: [
     ['npx', 'html-validate', 'index.html', 'aprende/index.html', ...LAMINAS],
@@ -36,6 +37,7 @@ const GRUPOS = {
     ['node', 'tools/i18n.js', '--dom'],
     ['node', 'tools/i18n.js', 'aprende/index.html', '--dom'],
     ['node', 'tools/portada.js'],
+    ['node', 'tools/videos-voz.js'],
   ],
   laminas: [
     ['node', 'tools/laminas.js'],

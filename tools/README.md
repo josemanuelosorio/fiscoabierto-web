@@ -316,6 +316,51 @@ más que la caja, el titular brinca en computadora y el video queda cortado en e
 teléfono. Primera medición (25 nov 2026): la escena más alta medía 441 px a 320
 de ancho en inglés, y la caja 360; se subió a 420, y a 444 por debajo de 350 px.
 
+## voz-inicio.js
+
+Comprueba la narración de los cuatro videos de la página principal. Cada video
+tiene dos versiones: la de siempre, sin pista de sonido, y la narrada
+(`<video>-<idioma>[-m]-voz.mp4`), que la página solo pide con el botón
+Escuchar. Los datos viven en `videos/voz.json`, que escribe el narrador (fuera
+de este repo): cuánto dura cada video narrado, dónde espera a la voz y qué dice
+cada frase.
+
+Revisa que los 32 archivos existan; que los de siempre no traigan sonido y los
+narrados sí; que cada uno dure lo que dicen los datos; que el narrado dure lo
+que el de siempre más sus esperas; que lo que la voz dice no traiga cifras,
+símbolos ni siglas (van con su nombre completo); que ningún narrado pase de
+1.5 MiB; y que no haya un narrado que la página no use. Solo usa node: lee la
+duración en las cajas del MP4.
+
+    node tools/voz-inicio.js
+
+## videos-voz.js
+
+Prueba el botón Escuchar de la sección de videos en Chromium con Playwright:
+que sin tocarlo no se pida ni suene nada; que al pedirlo el capítulo vuelva a
+empezar en su versión narrada y con sonido; que el botón redondo la pause y la
+reanude; que al terminar siga el capítulo siguiente, narrado y en el mismo
+`<video>` (en iPhone un video con sonido solo arranca por código en el elemento
+que ya recibió el toque, así que con voz no se cruza con el de reserva); que se
+calle al salir de pantalla y no vuelva a sonar solo; que el cambio de idioma
+quite la voz; que si la versión narrada no carga el capítulo siga sin voz; y
+que con movimiento reducido no arranque solo pero sí corra con Escuchar o con
+Reproducir.
+
+El Chromium de Playwright no trae H.264 ni AAC, así que el video se sustituye
+por un doble con reloj propio: se prueba la lógica de la página, no la
+decodificación. Que el archivo se vea y se oiga se comprueba a mano.
+
+La mayor parte de sus comprobaciones (48 de 67) son de la cabecera en teléfono,
+a 320, 360, 390 y 430 px y en los dos idiomas: que el título de los cuatro
+capítulos quepa en una línea, que la cabecera y el video no cambien de lugar
+entre capítulos, que el botón Escuchar mida lo que su texto, y que un toque en el
+hueco a su derecha o un poco arriba de la barra del capítulo 3 no encienda la
+voz. Existen por dos fallas que llegaron a revisión el 27 de noviembre de 2026:
+el botón partía el título, y su primera corrección lo estiró a todo el renglón.
+
+    node tools/videos-voz.js
+
 ## laminas.js
 
 Prueba los controles de las láminas en vivo de `/aprende` en Chromium con

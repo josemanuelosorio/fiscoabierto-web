@@ -1956,6 +1956,19 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
     background: var(--color-accent); border: 0;
 }
 @media (hover: hover) { .vid-play:hover { background: var(--color-accent-dark); } }
+/* Escuchar: pide la versión narrada del capítulo. Nada suena sin tocarlo. Va
+   como texto con su icono, igual que el de las láminas de Aprende. */
+.vid-voz {
+    appearance: none; -webkit-appearance: none; cursor: pointer; flex: none; margin-left: auto;
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; border: 0; background: none;
+    font: inherit; font-size: 0.84rem; font-weight: 500; color: var(--color-text-secondary);
+}
+.vid-voz svg { width: 15px; height: 15px; fill: currentColor; }
+.vid-voz .onda { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; opacity: 0.3; }
+.vid-voz[aria-pressed="true"] { color: var(--color-accent); }
+.vid-voz[aria-pressed="true"] .onda { opacity: 1; }
+@media (hover: hover) { .vid-voz:hover { color: var(--color-accent); } }
+.vid-voz:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .vid-play:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .vid-play svg { width: 14px; height: 14px; fill: #FFFFFF; }
 .vid-play path { display: none; }
@@ -1990,8 +2003,16 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
 @media (max-width: 600px) {
     .vid-frame { aspect-ratio: 4 / 5; border-radius: 14px; }
     /* Una sola línea hasta 320 px: si el título más largo se partiera,
-       el video bajaría de lugar al cambiar de capítulo. */
-    .vid-now { gap: 10px; font-size: clamp(0.95rem, 4.9vw, 1.35rem); }
+       el video bajaría de lugar al cambiar de capítulo. Por eso el botón
+       Escuchar no comparte renglón con el título: baja a uno propio, que mide
+       lo mismo en todos los capítulos, y el título conserva todo su ancho.
+       La cabecera es una rejilla y el botón se alinea al inicio de su
+       renglón: mide lo que su icono y su palabra, así que el hueco a su
+       derecha no es botón y un toque ahí no enciende la voz. */
+    .vid-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 0; }
+    .vid-now { grid-column: 1; grid-row: 1; gap: 10px; font-size: clamp(0.95rem, 4.9vw, 1.35rem); }
+    .vid-play { grid-column: 2; grid-row: 1; }
+    .vid-voz { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-left: 0; padding: 6px 0 4px; }
     .vid-rail { gap: 0 6px; margin: 4px 0 10px; }
 }
 
