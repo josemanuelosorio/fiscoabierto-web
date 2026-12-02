@@ -161,7 +161,7 @@
             .ap-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
             .ap-escalera { position: static; padding: 28px 0 8px; border-bottom: 1px solid var(--color-border); }
         }
-        @media (max-width: 600px) {
+        @media (max-width: 680px) {
             nav#topnav { padding: 7px 0; }
             nav#topnav .container { flex-wrap: wrap; row-gap: 3px; }
             .logo { gap: 7px; }
@@ -172,6 +172,8 @@
             .nav-links { gap: 14px; order: 3; flex-basis: 100%; justify-content: center; }
             .nav-links a { font-size: 0.82rem; }
             .lang-btn { padding: 5px 9px; font-size: 0.76rem; }
+        }
+        @media (max-width: 600px) {
             .ap-head { padding: 40px 0 28px; }
             .ap-head h1 { font-size: 1.7rem; }
             .ap-head p { font-size: 0.98rem; }
@@ -576,7 +578,11 @@ function updateLangToggle() {
 }
 
 document.querySelectorAll('.lang-switch .lang-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () { setLanguage(btn.dataset.lang); updateLangToggle(); });
+    btn.addEventListener('click', function () {
+        if (btn.dataset.lang === currentLanguage) return;
+        setLanguage(btn.dataset.lang);
+        updateLangToggle();
+    });
 });
 
 // Contrato con los otros scripts de la página: leen el idioma por aquí.

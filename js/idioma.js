@@ -73,6 +73,7 @@ function updateLangToggle() {
 // Cada boton fija su idioma. No alterna: el usuario ve cual esta activo y elige.
 document.querySelectorAll('.lang-switch .lang-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
+        if (btn.dataset.lang === currentLanguage) return;
         setLanguage(btn.dataset.lang);
         updateLangToggle();
     });

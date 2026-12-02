@@ -70,6 +70,9 @@
         el.addEventListener('mouseenter', activate);
         el.addEventListener('click', activate);
         el.addEventListener('focus', activate);
+        el.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
     });
 
     paintPanel(null);

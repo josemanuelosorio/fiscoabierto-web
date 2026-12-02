@@ -2,8 +2,8 @@
 // Contrato: pinta el recibo del mes que calcula js/retencion.js, el acumulado
 // del ano y el umbral del 113-B. El umbral se mide con el ejercicio anterior;
 // la calculadora solo conoce el ingreso de este ano, asi que el veredicto
-// condiciona al lector. El recibo se pinta como talonario: la parte que se
-// deposita y dos talones para el SAT, cada uno del ancho que le toca.
+// condiciona al lector. El recibo se pinta como talonario (con su desglose
+// tabular debajo para que los talones angostos siempre se lean claros).
 (function() {
     const range = document.getElementById('calcRange');
     if (!range) return;
@@ -14,13 +14,13 @@
     let act = 'venta', rfc = true;
     const actBtns = document.querySelectorAll('.act-btn');
     const rfcBtns = document.querySelectorAll('.rfc-btn');
+    const presetBtns = document.querySelectorAll('.calc-preset');
     const RFC_URL = 'https://www.sat.gob.mx/portal/public/tramites/inscripcion-y-aviso-al-rfc';
 
     function money(n) {
         return '$' + Math.round(n).toLocaleString('es-MX');
     }
     function pct(r) {
-        // 0.021 -> "2.1%", 0.04 -> "4%"
         const v = r * 100;
         return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '%';
     }
@@ -30,6 +30,7 @@
         const monthly = +range.value;
         const r = recibo(monthly, rfc);
         amountEl.textContent = money(monthly);
+        if ($('calcAnualPill')) $('calcAnualPill').textContent = t('calc.anualPill').replace('{anual}', money(monthly * 12));
         $('calcCobra').textContent = money(r.cobra);
         $('calcCobraNota').textContent = t('calc.rCobraNota').replace('{iva}', money(r.iva));
         $('calcIsr').textContent = money(r.isr);
@@ -40,11 +41,30 @@
         $('talDep').style.flexGrow = (p.dep * 100).toFixed(2);
         $('talIva').style.flexGrow = (p.iva * 100).toFixed(2);
         $('talIsr').style.flexGrow = (p.isr * 100).toFixed(2);
+        // Desglose tabular debajo del talonario.
+        if ($('calcBdDep')) $('calcBdDep').textContent = money(r.dep);
+        if ($('calcBdIvaLbl')) $('calcBdIvaLbl').textContent = t('calc.bdIva').replace('{pct}', rfc ? '50%' : '100%');
+        if ($('calcBdIva')) $('calcBdIva').textContent = money(r.ivaR);
+        if ($('calcBdIsrLbl')) $('calcBdIsrLbl').textContent = t('calc.bdIsr').replace('{pct}', pct(r.tasa));
+        if ($('calcBdIsr')) $('calcBdIsr').textContent = money(r.isr);
         // Las tasas de los dos talones van en la leyenda, en una oracion.
         $('calcTalones').textContent = t('calc.talones').replace('{isr}', pct(r.tasa)).replace('{iva}', t(rfc ? 'calc.ivaMitad' : 'calc.ivaTodo'));
 
-        // Contexto: sin RFC, cuanto mas te depositarian con el; con RFC, que
-        // cambio en 2026 para tu actividad.
+        // Cada boton de actividad muestra su tasa vigente con RFC o 20% sin RFC.
+        actBtns.forEach(function (b) {
+            const k = b.dataset.act;
+            const bTasa = b.querySelector('.act-tasa');
+            if (bTasa && ACTS[k]) bTasa.textContent = rfc ? pct(ACTS[k].now) : '20%';
+            b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false');
+        });
+        presetBtns.forEach(function (b) {
+            const on = +b.dataset.monto === monthly;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+
+        // Contexto: sin RFC, cuanto mas depositarian con el; con RFC, que
+        // cambio en 2026 para la actividad elegida.
         const ctx = $('calcContexto');
         ctx.textContent = '';
         if (!rfc) {
@@ -83,7 +103,11 @@
     actBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
             act = btn.dataset.act;
-            actBtns.forEach(function(b) { b.classList.toggle('active', b === btn); });
+            actBtns.forEach(function(b) {
+                const on = b === btn;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
             paint();
         });
     });
@@ -91,6 +115,12 @@
         btn.addEventListener('click', function() {
             rfc = btn.dataset.rfc === 'si';
             rfcBtns.forEach(function(b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+            paint();
+        });
+    });
+    presetBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            range.value = btn.dataset.monto;
             paint();
         });
     });

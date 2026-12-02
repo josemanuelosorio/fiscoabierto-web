@@ -170,12 +170,53 @@ nav.cta-on .nav-cta {
     min-height: calc(100vh - 73px);
     display: flex;
     align-items: center;
-    background: radial-gradient(ellipse at 50% -20%, rgba(15, 118, 110, 0.22), transparent 60%), #131212;
+    background: #111313;
     overflow: hidden;
+}
+/* Fondo con póster inmediato y video mudo en bucle encima (escritorio 16:9,
+   teléfono vertical 2:3 con cada acción centrada). Sin controles ni toque. */
+.hero-fondo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: url('../portada/poster.webp') center / cover no-repeat #111313;
+}
+@media (max-width: 760px) {
+    .hero-fondo { background-image: url('../portada/poster-movil.webp'); }
+}
+.hero-video {
+    position: absolute;
+    inset: -4px;
+    width: calc(100% + 8px);
+    height: calc(100% + 8px);
+    object-fit: cover;
+    object-position: center center;
+    filter: blur(1px);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+}
+.hero-video.listo { opacity: 1; }
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-panel,
+.hero-video::-webkit-media-controls-overlay-play-button,
+.hero-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.hero-velo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(12, 15, 15, 0.82) 0%, rgba(12, 15, 15, 0.74) 52%, rgba(12, 15, 15, 0.68) 100%),
+        linear-gradient(180deg, rgba(12, 15, 15, 0.35) 0%, rgba(12, 15, 15, 0.14) 45%, rgba(12, 15, 15, 0.55) 100%);
 }
 /* Dos columnas: el titular a la izquierda y la serie a la derecha. La portada
    usa un contenedor más ancho que el resto de la página. */
 .container.hero-dos {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 1120px;
     display: grid;
@@ -196,20 +237,20 @@ nav.cta-on .nav-cta {
 .hero-titular p {
     font-size: 1.08rem;
     line-height: 1.5;
-    color: rgba(255,255,255,0.75);
+    color: rgba(255,255,255,0.86);
 }
 
 /* LA SERIE: una escena a la vez, sin caja, directo sobre el fondo. El alto es
    fijo para que el titular no brinque al cambiar de escena. */
 .hero-serie { position: relative; }
-.serie { min-height: 400px; display: flex; flex-direction: column; justify-content: center; color: #FFFFFF; transition: opacity 0.4s; }
+.serie { min-height: 420px; display: flex; flex-direction: column; justify-content: center; color: #FFFFFF; transition: opacity 0.4s; }
 .serie.sale { opacity: 0; }
-.serie-cita { font-size: 0.8rem; line-height: 1.4; color: rgba(255,255,255,0.5); }
-.serie-caso { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.4; color: rgba(255,255,255,0.82); margin-bottom: 20px; }
+.serie-cita { font-size: 0.8rem; line-height: 1.4; color: rgba(255,255,255,0.75); }
+.serie-caso { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.4; color: rgba(255,255,255,0.88); margin-bottom: 20px; }
 /* La cuenta: la resta en columna. */
 .serie-col { display: grid; grid-template-columns: max-content 1fr; column-gap: 20px; row-gap: 4px; align-items: baseline; }
 .serie-col .n { font-size: 2.9rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-align: right; }
-.serie-col .t { font-size: 1rem; color: rgba(255,255,255,0.66); }
+.serie-col .t { font-size: 1rem; color: rgba(255,255,255,0.82); }
 .serie-col .n, .serie-col .t { opacity: 0; transition: opacity 0.5s; }
 .serie-col .on { opacity: 1; }
 .serie-col .raya { grid-column: 1 / -1; height: 2px; background: #FFFFFF; margin: 8px 0 6px; transform: scaleX(0); transform-origin: left; transition: transform 0.6s ease-out; }
@@ -232,24 +273,19 @@ nav.cta-on .nav-cta {
 .serie-dia-nota.on { opacity: 1; }
 .serie-dia .serie-cita { margin-top: 10px; opacity: 0; transition: opacity 0.6s; }
 .serie-dia .serie-cita.on { opacity: 1; }
-/* El video del iPhone se monta encima de la serie, que hace de cartel
-   mientras llega. Sin controles: Safari no debe pintar ni su botón. */
-.serie-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; background: #131212; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
-.serie-video.listo { opacity: 1; }
-.serie-video::-webkit-media-controls,
-.serie-video::-webkit-media-controls-panel,
-.serie-video::-webkit-media-controls-overlay-play-button,
-.serie-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 /* Con movimiento reducido la serie sigue pasando de escena, sin fundidos ni
    desplazamientos: cada paso cambia de golpe. */
 @media (prefers-reduced-motion: reduce) {
-    .serie, .serie *, .serie-video { transition: none !important; }
+    .serie, .serie *, .hero-video { transition: none !important; }
 }
 @media (max-width: 900px) {
+    .hero-velo {
+        background:
+            linear-gradient(180deg, rgba(12, 15, 15, 0.78) 0%, rgba(12, 15, 15, 0.72) 50%, rgba(12, 15, 15, 0.82) 100%);
+    }
     .container.hero-dos { grid-template-columns: minmax(0, 1fr); gap: 34px; }
     .hero h1 { font-size: 1.9rem; }
     .hero-titular p { font-size: 1rem; }
-    .serie { min-height: 420px; }
     .serie-col { column-gap: 14px; }
     .serie-col .n { font-size: 2.2rem; }
     .serie-col .t { font-size: 0.9rem; }
@@ -1676,26 +1712,53 @@ a.chain-cite {
 
 /* --- Calculadora de la retencion --- */
 .calc-section { background: var(--color-surface); }
-.calc-section .container, .map-section .container { max-width: 720px; }
+.map-section .container { max-width: 720px; }
+.calc-section .container.calc-wide { max-width: 1080px; }
+.calc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.15fr);
+    gap: 36px;
+    align-items: start;
+    margin-top: 28px;
+}
+.calc-izq, .calc-der { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+.calc-block-l {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 9px;
+}
 .calc-activity {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 8px;
-    margin-top: 26px;
 }
 .act-btn {
     appearance: none;
     -webkit-appearance: none;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 9px 16px;
+    border: 1.5px solid var(--color-border);
+    border-radius: 10px;
+    padding: 12px 15px;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-text);
+    text-align: left;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.act-tasa {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
 }
 @media (hover: hover) { .act-btn:hover { border-color: var(--color-accent); color: var(--color-accent); } }
 .act-btn.active {
@@ -1703,19 +1766,40 @@ a.chain-cite {
     border-color: var(--color-accent);
     color: #FFFFFF;
 }
+.act-btn.active .act-tasa { color: #CCFBF1; }
 .act-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.calc-slider { margin: 24px 0 6px; }
+.calc-slider {
+    padding: 18px 18px 16px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+.calc-slider-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-bottom: 6px;
+}
 .calc-slider label {
-    display: block;
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--color-text-secondary);
-    margin-bottom: 10px;
+}
+.calc-anual-pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
 }
 .calc-amount {
-    font-size: 2rem;
+    font-size: 2.25rem;
     font-weight: 800;
     letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
     color: var(--color-accent);
     margin-bottom: 12px;
 }
@@ -1747,7 +1831,7 @@ a.chain-cite {
     border: 3px solid var(--color-surface);
     box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     cursor: pointer;
-    margin-top: -9px;   /* centra el botón de 24 px sobre la pista de 6 */
+    margin-top: -9px;
 }
 .calc-slider input[type=range]::-moz-range-thumb {
     width: 20px;
@@ -1757,8 +1841,35 @@ a.chain-cite {
     border: 3px solid var(--color-surface);
     cursor: pointer;
 }
+.calc-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+}
+.calc-preset {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+@media (hover: hover) { .calc-preset:hover { border-color: var(--color-accent); color: var(--color-accent); } }
+.calc-preset.active {
+    border-color: var(--color-accent);
+    background: #F0FDFA;
+    color: var(--color-accent-dark);
+}
+.calc-preset:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .calc-verdict {
-    margin-top: 22px;
     padding: 16px 18px;
     border-radius: var(--radius);
     border-left: 3px solid var(--color-accent);
@@ -1767,6 +1878,7 @@ a.chain-cite {
     line-height: 1.65;
     color: var(--color-text);
 }
+.calc-verdict:empty { display: none; }
 .calc-verdict.is-advance { border-left-color: var(--color-text-secondary); }
 .calc-paso::after { content: " \2193"; }
 @media (hover: hover) { .calc-paso:hover { text-decoration: underline; } }
@@ -1779,10 +1891,19 @@ a.chain-cite {
 .sw-b4 { background: #14B8A6; } .sw-b5 { background: #0F766E; }
 /* El recibo del mes: lo que cobra la plataforma (el precio más el IVA) y, debajo,
    el talonario que lo reparte en lo que deposita y lo que retiene. */
-.calc-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 26px; }
-.calc-controls .calc-activity { margin-top: 0; }
-.calc-rfc { display: inline-flex; align-items: center; gap: 6px; }
-.calc-rfc-l { font-size: 0.8rem; color: var(--color-text-secondary); margin-right: 4px; }
+.calc-rfc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 13px 15px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+.calc-rfc-l { font-size: 0.84rem; font-weight: 600; color: var(--color-text); }
+.calc-rfc-btns { display: inline-flex; gap: 6px; flex-shrink: 0; }
 .rfc-btn {
     appearance: none; -webkit-appearance: none; cursor: pointer;
     background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px;
@@ -1793,7 +1914,7 @@ a.chain-cite {
 .rfc-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (hover: hover) { .rfc-btn:not(.active):hover { border-color: var(--color-text); color: var(--color-text); } }
 .calc-recibo {
-    margin-top: 22px; padding: 14px 20px 16px;
+    padding: 16px 20px 18px;
     border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg);
 }
 .recibo-cobra { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border); }
@@ -1801,11 +1922,8 @@ a.chain-cite {
 .recibo-cobra small { display: block; font-size: 0.76rem; color: var(--color-text-secondary); }
 .recibo-cobra b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; white-space: nowrap; }
 /* El talonario: el cobro es un boleto. La parte grande es lo que la plataforma
-   deposita; los dos talones del extremo son lo que corta para el SAT. El
-   ancho de cada parte es la proporción que le toca (flex-grow, que pone
-   js/calculadora.js), así que los talones se ensanchan cuando sube la
-   retención. Entre dos partes van el pespunte y sus dos muescas. */
-.talonario { display: flex; height: 124px; margin: 14px 0 0; }
+   deposita; los dos talones del extremo son lo que corta para el SAT. */
+.talonario { display: flex; height: 122px; margin: 14px 0 0; }
 .tal { position: relative; flex: 1 1 0; min-width: 30px; margin: 0; transition: flex-grow 0.25s ease-out; }
 .tal dt, .tal dd { margin: 0; }
 .tal-dep {
@@ -1813,9 +1931,8 @@ a.chain-cite {
     border-radius: 10px 0 0 10px; background: var(--color-accent); color: #FFFFFF;
 }
 .tal-dep dt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
-.tal-monto { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
+.tal-monto { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.05rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
 .tal-nota { font-size: 0.76rem; opacity: 0.8; white-space: nowrap; }
-/* Los talones se leen de lado, como en un boleto. */
 .tal-iva, .tal-isr {
     display: flex; align-items: center; justify-content: center; gap: 0.5em; writing-mode: vertical-rl;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
@@ -1828,6 +1945,21 @@ a.chain-cite {
 .tal + .tal::before, .tal + .tal::after { content: ""; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-bg); }
 .tal + .tal::before { top: -7px; }
 .tal + .tal::after { bottom: -7px; }
+.recibo-desglose {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+}
+.rd-item { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.rd-dot { width: 9px; height: 9px; border-radius: 2px; margin-top: 5px; flex-shrink: 0; }
+.rd-dep { background: var(--color-accent); }
+.rd-iva { background: #EAB308; }
+.rd-isr { background: #D97706; }
+.rd-item small { display: block; font-size: 0.72rem; line-height: 1.3; color: var(--color-text-secondary); }
+.rd-item b { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; font-variant-numeric: tabular-nums; color: var(--color-text); }
 .recibo-leyenda { margin: 12px 0 0; font-size: 0.76rem; line-height: 1.5; color: #78716C; }
 @media (prefers-reduced-motion: reduce) { .tal { transition: none; } }
 .calc-contexto { margin: 10px 0 0; font-size: 0.86rem; line-height: 1.6; color: var(--color-text); }
@@ -1837,62 +1969,87 @@ a.chain-cite {
 @media (hover: hover) { .calc-contexto a:hover { text-decoration: underline; } }
 .calc-anual { margin: 6px 0 0; font-size: 0.8rem; color: var(--color-text-secondary); line-height: 1.6; }
 .calc-plazo { display: block; margin-top: 8px; font-weight: 600; }
+.calc-der > .fuente { margin-top: 0; }
+@media (max-width: 900px) {
+    .calc-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
 @media (max-width: 600px) {
-    .calc-controls { flex-direction: column; align-items: flex-start; }
-    .calc-recibo { padding: 10px 14px 12px; }
+    .calc-recibo { padding: 12px 14px 14px; }
     .talonario { height: 112px; }
     .tal-dep { padding: 0 14px; }
     .tal-monto { font-size: 1.6rem; }
+    .recibo-desglose { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .rd-item { align-items: center; justify-content: space-between; }
+    .rd-item > div { display: flex; justify-content: space-between; align-items: baseline; width: 100%; gap: 8px; }
+    .rd-dot { margin-top: 0; }
+}
+@media (max-width: 420px) {
+    .calc-slider { padding: 14px 14px 12px; }
+    .calc-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .act-btn { padding: 11px 12px; font-size: 0.84rem; }
 }
 
-/* La ruta de una ley, de la iniciativa a su entrada en vigor. Trazo continuo: ya ocurrió
-   o ya es ley. Trazo punteado: falta. El estado de cada paso vive en
-   data-estado (hecho, falta, sigue); el tramo que sale de un paso se pinta
-   continuo cuando el paso siguiente ya ocurrió, así que al publicarse la ley
-   basta cambiar el estado de ese paso. */
-.lif { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--color-border); }
-.lif-titulo { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; text-wrap: balance; }
-.lif-lead { margin-top: 8px; font-size: 0.86rem; line-height: 1.65; color: var(--color-text); }
-.lif-ruta { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+/* La ruta de una ley, de la iniciativa a su entrada en vigor: en 2 columnas
+   arriba (explicación + tasas anuales) y la ruta completa abajo. */
+.lif { margin-top: 44px; padding-top: 34px; border-top: 1px solid var(--color-border); }
+.lif-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 36px;
+    align-items: start;
+}
+.lif-titulo { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.28; text-wrap: balance; }
+.lif-lead { margin-top: 10px; font-size: 0.88rem; line-height: 1.65; color: var(--color-text); }
+.lif-tasas-t { font-size: 0.78rem; font-weight: 700; color: var(--color-text-secondary); }
+.lif-anios { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lif-anio {
+    display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 15px;
+    border: 1.5px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg);
+}
+.lif-anio-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.lif-ano { font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.lif-estado { font-style: normal; font-size: 0.7rem; color: #78716C; }
+.lif-tasa { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.lif-ley { margin-top: 4px; font-size: 0.74rem; line-height: 1.4; color: var(--color-text-secondary); }
+.lif-a26 { border-color: var(--color-accent); background: var(--color-accent); color: #FFFFFF; }
+.lif-a26 .lif-ano, .lif-a26 .lif-estado, .lif-a26 .lif-tasa, .lif-a26 .lif-ley { color: #FFFFFF; }
+.lif-a26 .lif-estado { color: #CCFBF1; }
+.lif-a26 .lif-ley { opacity: 0.92; }
+.lif-a27 { border-color: var(--color-accent); background: #F0FDFA; }
+.lif-a27 .lif-estado { color: var(--color-accent-dark); font-weight: 700; }
+.lif-a27 .lif-tasa { color: var(--color-accent); }
+.lif-ruta-caja {
+    margin-top: 26px;
+    padding: 18px 22px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+.lif-ruta-t { font-size: 0.76rem; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 16px; }
+.lif-ruta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .lif-paso { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 22px 12px 0 0; }
-.lif-paso::after {   /* el nudo */
+.lif-paso::after {
     content: ""; position: absolute; left: 0; top: 0; box-sizing: border-box;
     width: 11px; height: 11px; border-radius: 50%;
     border: 2px solid var(--color-accent); background: var(--color-accent);
 }
 .lif-paso[data-estado="falta"]::after { background: var(--color-surface); }
 .lif-paso[data-estado="sigue"]::after { background: var(--color-surface); border-color: #A8A29E; }
-.lif-paso::before {  /* el tramo hacia el paso siguiente */
+.lif-paso::before {
     content: ""; position: absolute; left: 15px; right: 4px; top: 4.5px;
     border-top: 2px dashed #A8A29E;
 }
 .lif-paso:has(+ .lif-paso[data-estado="hecho"])::before { border-top: 2px solid var(--color-accent); }
 .lif-paso:last-child::before { content: none; }
 .lif-nombre { font-size: 0.84rem; font-weight: 700; line-height: 1.3; color: var(--color-text); text-decoration: none; }
-a.lif-nombre { padding: 4px 0; margin: -4px 0; }   /* blanco de toque de 24 px sin separar más los renglones */
+a.lif-nombre { padding: 4px 0; margin: -4px 0; }
 a.lif-nombre::after { content: " \2197\FE0E"; font-weight: 400; color: var(--color-text-secondary); }
 a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
 @media (hover: hover) { a.lif-nombre:hover { color: var(--color-accent); } }
 .lif-fecha { font-size: 0.74rem; font-variant-numeric: tabular-nums; color: #78716C; }
 .lif-paso[data-estado="falta"] .lif-fecha { color: var(--color-text); font-weight: 700; }
 .lif-nota { font-size: 0.76rem; line-height: 1.4; color: var(--color-text-secondary); }
-/* La tasa de cada año en grande, con la misma regla de la ruta: tarjeta de
-   borde continuo si ya fue ley y de borde punteado si falta. */
-.lif-tasas-t { margin-top: 28px; font-size: 0.8rem; font-weight: 600; color: var(--color-text); }
-.lif-anios { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.lif-anio {
-    display: flex; flex-direction: column; gap: 3px; padding: 14px 16px 15px;
-    border: 1.5px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg);
-}
-.lif-ano { font-size: 0.76rem; font-variant-numeric: tabular-nums; color: #78716C; }
-.lif-tasa { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; color: var(--color-text); }
-.lif-ley { margin-top: 4px; font-size: 0.74rem; line-height: 1.4; color: var(--color-text-secondary); }
-.lif-a26 { border-color: var(--color-accent); background: var(--color-surface); }
-.lif-a26 .lif-tasa { color: var(--color-accent); }
-/* 2027 ya es ley (DOF 13-nov-2026): borde continuo. Sin fondo hasta que entre en vigor. */
-.lif-a27 { border-color: var(--color-accent); background: none; }
-.lif-a27 .lif-tasa { color: var(--color-accent); }
-.lif .fuente { margin-top: 20px; }
+.lif .fuente { margin-top: 18px; }
 /* Los tramos se trazan al entrar en pantalla. */
 @keyframes tramo-entra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes tramo-baja { from { transform: scaleY(0); } to { transform: scaleY(1); } }
@@ -1905,11 +2062,14 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
             animation-timeline: --ruta;
             animation-range: entry 0% entry 100%;
         }
-        /* En teléfono la ruta baja: el tramo crece hacia abajo. */
         @media (max-width: 600px) { .lif-paso::before { animation-name: tramo-baja; } }
     }
 }
+@media (max-width: 900px) {
+    .lif-top { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
 @media (max-width: 600px) {
+    .lif-ruta-caja { padding: 14px 16px; }
     .lif-ruta { grid-template-columns: 1fr; }
     .lif-paso { padding: 0 0 16px 24px; }
     .lif-paso::after { top: 3px; }
@@ -1919,10 +2079,8 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
     }
     .lif-paso:has(+ .lif-paso[data-estado="hecho"])::before { border-left: 2px solid var(--color-accent); }
     .lif-anios { grid-template-columns: 1fr; gap: 8px; }
-    .lif-anio { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; column-gap: 12px; padding: 10px 14px; }
-    .lif-ano { grid-column: 1 / -1; }
+    .lif-anio { padding: 12px 14px; }
     .lif-tasa { font-size: 1.9rem; }
-    .lif-ley { margin-top: 0; }
 }
 
 /* --- Mapa del impuesto estatal al hospedaje --- */
@@ -2091,8 +2249,7 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
 .map-panel-pesos { margin-top: 10px; font-size: 0.92rem; font-weight: 600; color: var(--color-text); }
 
 /* RESPONSIVE */
-@media (max-width: 600px) {
-    .hero { padding: 40px 0 44px; }
+@media (max-width: 680px) {
     nav { padding: 7px 0; }
     nav .container { flex-wrap: wrap; row-gap: 3px; }   /* los enlaces ya traen 4 px de relleno arriba y abajo */
     .logo { gap: 7px; }
@@ -2103,6 +2260,9 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
     .nav-links { gap: 14px; order: 3; flex-basis: 100%; justify-content: center; }
     .nav-links a { font-size: 0.82rem; }
     .lang-btn { padding: 5px 9px; font-size: 0.76rem; }
+}
+@media (max-width: 600px) {
+    .hero { padding: 40px 0 44px; }
     section { padding: 40px 0; }
     .blk-title { font-size: 1.35rem; }
     .calc-amount { font-size: 1.6rem; }

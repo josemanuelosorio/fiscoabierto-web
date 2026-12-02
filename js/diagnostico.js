@@ -7,15 +7,19 @@ const state = {
 };
 
 // ==================== SELECCIÓN PLATAFORMAS ====================
+document.querySelectorAll('.platform-btn, .income-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+
 document.querySelectorAll('.platform-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         const p = btn.dataset.platform;
         if (state.platforms.has(p)) {
             state.platforms.delete(p);
             btn.classList.remove('selected');
+            btn.setAttribute('aria-pressed', 'false');
         } else {
             state.platforms.add(p);
             btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
         }
         document.getElementById('btn-step1').disabled = state.platforms.size === 0;
         // Contador visual: solo numeral + check, funciona en ES y EN
@@ -28,8 +32,9 @@ document.querySelectorAll('.platform-btn').forEach(btn => {
 // ==================== SELECCIÓN INGRESOS ====================
 document.querySelectorAll('.income-btn[data-income]').forEach(btn => {
     btn.addEventListener('click', () => {
-        document.querySelectorAll('.income-btn[data-income]').forEach(b => b.classList.remove('selected'));
+        document.querySelectorAll('.income-btn[data-income]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('selected');
+        btn.setAttribute('aria-pressed', 'true');
         state.income = btn.dataset.income;
         document.getElementById('btn-step2').disabled = false;
     });
@@ -38,8 +43,9 @@ document.querySelectorAll('.income-btn[data-income]').forEach(btn => {
 // ==================== SELECCIÓN FISCAL ====================
 document.querySelectorAll('.income-btn[data-fiscal]').forEach(btn => {
     btn.addEventListener('click', () => {
-        document.querySelectorAll('.income-btn[data-fiscal]').forEach(b => b.classList.remove('selected'));
+        document.querySelectorAll('.income-btn[data-fiscal]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('selected');
+        btn.setAttribute('aria-pressed', 'true');
         state.fiscal = btn.dataset.fiscal;
         checkStep3Complete();
         // Revelado progresivo: la segunda pregunta aparece al responder la primera
@@ -62,8 +68,9 @@ document.querySelectorAll('.income-btn[data-fiscal]').forEach(btn => {
 // ==================== SELECCIÓN FACTURACIÓN ====================
 document.querySelectorAll('.income-btn[data-factura]').forEach(btn => {
     btn.addEventListener('click', () => {
-        document.querySelectorAll('.income-btn[data-factura]').forEach(b => b.classList.remove('selected'));
+        document.querySelectorAll('.income-btn[data-factura]').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('selected');
+        btn.setAttribute('aria-pressed', 'true');
         state.factura = btn.dataset.factura;
         checkStep3Complete();
     });
@@ -97,7 +104,7 @@ function restartDiag() {
     state.income = null;
     state.fiscal = null;
     state.factura = null;
-    document.querySelectorAll('.platform-btn, .income-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.platform-btn, .income-btn').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
     document.getElementById('btn-step1').disabled = true;
     document.getElementById('btn-step2').disabled = true;
     document.getElementById('btn-results').disabled = true;

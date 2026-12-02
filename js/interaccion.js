@@ -21,21 +21,24 @@ document.querySelectorAll('.faq-question').forEach(btn => {
 })();
 
 // ==================== DESPLAZAMIENTO SUAVE ====================
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-        const href = a.getAttribute('href');
-        const target = href === '#' ? document.body : document.querySelector(href);
-        if (!target) return;
-        e.preventDefault();
-        // Una entrada de Fuentes y verificacion se abre antes de bajar a ella.
-        if (target.tagName === 'DETAILS') target.open = true;
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-        if (href !== '#') {
-            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-            target.focus({ preventScroll: true });
-        }
-    });
+// Delegado en document para cubrir también enlaces dinámicos (calculadora, resultados)
+// y respetar clics con tecla modificadora.
+document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    const target = href === '#' ? document.body : document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    // Una entrada de Fuentes y verificacion se abre antes de bajar a ella.
+    if (target.tagName === 'DETAILS') target.open = true;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    if (href !== '#') {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+    }
 });
 
 // ==================== APARICION AL DESPLAZAR ====================

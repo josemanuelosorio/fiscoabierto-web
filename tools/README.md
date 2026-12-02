@@ -28,10 +28,12 @@ arreglo, 0 fallas en 12 corridas alternadas sobre el código anterior y el nuevo
 Pruebas de la lógica que no necesita navegador, con el ejecutor que trae node
 (`node:test`): las fechas límite de `js/plazos.js` (día 17 y 30 de abril,
 corridas al siguiente día hábil según el art. 12 CFF) y el recibo de
-`js/retencion.js` (con y sin RFC, el umbral del 113-B y las partes de lo
-cobrado que pinta el talonario), la portada (cada texto que pide la serie
-existe en los dos idiomas, y el video del iPhone corresponde a la serie y no
-pasa de 1.5 MiB), el mapa del hospedaje (cada estado declara
+`js/retencion.js` (con y sin RFC, el umbral del 113-B, las partes de lo
+cobrado que pinta el talonario y las tasas iniciales `.act-tasa` en los botones
+de actividad del HTML), la portada (cada texto que pide la serie existe en los
+dos idiomas, y los videos mudos de fondo en escritorio y móvil junto con sus
+pósters existen, respetan su presupuesto de peso, llevan `moov` antes de `mdat`
+para arranque inmediato y no traen pista de audio), el mapa del hospedaje (cada estado declara
 en el campo `c` si su ley se confirmó en el texto vigente, y el que queda en
 parcial lo dice en su nota en los dos idiomas; sobre los datos publicados el 24
 de noviembre de 2026, sin ese campo, falla) y la evaluación de
@@ -176,9 +178,13 @@ Uso, desde la raíz del repo:
 
     node tools/calc-goldens.js
 
-En cada caso revisa además el talonario del recibo: el ancho de cada parte
-(depósito, IVA e ISR) contra la proporción que le toca de lo cobrado, y que la
-leyenda diga la tasa de ISR que se aplicó.
+En cada caso revisa además el talonario del recibo (el ancho de cada parte
+contra la proporción que le toca de lo cobrado y la tasa de ISR en la leyenda),
+la píldora anual junto a la barra (`#calcAnualPill`), el desglose tabular de tres
+columnas debajo del talonario (`#calcBdDep`, `#calcBdIva`, `#calcBdIsr` y sus
+etiquetas en ES y EN), las insignias `.act-tasa` (tasa de la actividad con RFC o
+`20%` sin RFC) y el estado `aria-pressed` en los botones de actividad, RFC y
+montos frecuentes.
 
 Sale con código 1 si una cifra no coincide. Probado contra una copia con
 IVA_RET cambiado a 0.40: fallaron los 15 casos que había entonces (10 sep 2026,
@@ -244,7 +250,7 @@ El medidor de estilo de la newsletter, que vive fuera de este repo, usa la misma
 
 ## voz.js
 
-Comprueba que la narración de `/aprende` y las láminas vengan de la misma
+Comprueba que la narración de la página `/aprende` y las láminas vengan de la misma
 corrida. La voz de una lámina son tres piezas: los datos de
 `aprende/laminas/voz.js` (cuánto dura la narración y en qué segundos la lámina
 espera a la voz), el audio de `aprende/voz/` que suena en la página y el MP4
@@ -268,53 +274,24 @@ fuera de este repo.
 
 ## portada.js
 
-Prueba la serie de la portada en Chromium con Playwright: que la serie en vivo
-recorra sus escenas y vuelva a la primera (con reloj falso, sin esperar el
-minuto real); que con `?demo=video` se monte un video mudo, en bucle, sin
-controles, sin foco y sin responder al toque, y que sea el del idioma de la
-página; que mientras el video no arranca la serie en vivo corra debajo; que un
-video que falla al cargar se quite y la serie tome el relevo; que en escritorio
-y con `?demo=js` no se monte video; que con movimiento reducido la serie
-avance sin transiciones; que cuando el video arranca la serie en vivo se
-detenga y el video quede a la vista (que se detiene se mide también con reloj
-falso: la prueba retiene el video, lo suelta y adelanta el reloj, así que esa
-parte no depende de la velocidad de la máquina; que el video avanza se mide en
-tiempo real); que al cambiar de idioma el video pase al suyo; y que cambiar de idioma con el video todavía sin arrancar repinte la
-serie en vivo en el idioma nuevo sin descartar el video.
-
-Existe porque el video del iPhone no se puede dar por bueno mirando la
-computadora. El Chromium de Playwright no trae H.264 y no reproduce el MP4. Para
-los casos en que el video sí arranca, la prueba graba en el propio navegador un
-WebM corto y lo sirve en lugar del MP4: así se prueba el camino del código, no
-el archivo. Que el MP4 arranca solo en un iPhone se revisa en el simulador de
-iPhone o en el teléfono.
+Prueba la portada (video mudo de fondo + serie en vivo) en Chromium con
+Playwright: que la serie en vivo recorra sus siete escenas y vuelva a la primera
+(con reloj falso); que tanto `?demo=sinvideo` como `?demo=js` apaguen el video;
+que en escritorio se monte `portada/fondo.mp4` mudo, en bucle, en línea, sin
+controles, sin foco y sin responder al toque, y que al cruzar `760 px` cambie
+entre `fondo.mp4` y `fondo-movil.mp4`; que en pantalla angosta (`390 px` y
+`320 px`) se monte `portada/fondo-movil.mp4` sin desborde horizontal; que al
+entrar directo en `#fuentes` no se monte ni descargue el video hasta subir a la
+portada; que si el video falla por red o si `play()` rechaza se retire limpio y
+la serie siga corriendo; que con movimiento reducido la serie avance sin
+transiciones CSS y el fondo mudo siga reproduciéndose; y que con un gemelo WebM
+de 8 s el video reciba `.listo`, avance en tiempo real, soporte el cambio de
+idioma sin tumbar la reproducción, se pause fuera de pantalla y sea retirado por
+el vigilante si `currentTime` se congela cuatro segundos.
 
     node tools/portada.js
 
 Sale con código 1 si algo falla. Corre en `npm run test:navegador`.
-
-## render-portada.js y sello-portada.js
-
-`render-portada.js` hace el video de la portada para el iPhone
-(`portada/serie-es.mp4` y `portada/serie-en.mp4`): corre la serie real con un
-reloj falso, fija cada transición CSS en su instante, fotografía la caja de la
-serie cuadro por cuadro y une los cuadros con ffmpeg. Graba una vuelta completa
-para que el video repita sin salto. Es el método de la portada de Anonmydoc.
-
-    node tools/render-portada.js            # los dos idiomas, unos minutos
-    node tools/render-portada.js --medir    # alto de cada escena por ancho e idioma
-
-No corre en las pruebas ni en el CI: pide ffmpeg y tarda. Hay que correrlo cuando
-cambian `js/portada.js`, `js/retencion.js`, los textos `serie.*` o los estilos
-de la serie. `sello-portada.js` calcula una huella de los tres primeros;
-el render la guarda en `portada/serie.json` y `unitarias.js` falla si la huella
-ya no coincide o si un video pasa de 1.5 MiB. El CSS no entra en la huella: un
-cambio de estilo de la serie pide renderizar a mano.
-
-`--medir` existe porque la caja de la serie tiene alto fijo: si una escena mide
-más que la caja, el titular brinca en computadora y el video queda cortado en el
-teléfono. Primera medición (25 nov 2026): la escena más alta medía 441 px a 320
-de ancho en inglés, y la caja 360; se subió a 420, y a 444 por debajo de 350 px.
 
 ## voz-inicio.js
 

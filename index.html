@@ -38,6 +38,8 @@
 <!-- HERO -->
 <main>
 <section class="hero">
+    <div class="hero-fondo" id="heroFondo" aria-hidden="true"></div>
+    <div class="hero-velo" aria-hidden="true"></div>
     <div class="container hero-dos">
         <div class="hero-titular">
             <h1 data-i18n="hero.title">Lo que le retiene su plataforma, explicado.</h1>
@@ -130,59 +132,119 @@
             <p class="blk-lead reveal reveal-delay-1" data-i18n="calc.lead">La plataforma cobra el precio de su venta más el IVA, retiene una parte de cada impuesto y le deposita el resto. Elija su actividad, indique si le dio su RFC a la plataforma y mueva la barra.</p>
         </div>
     </div>
-    <div class="container">
+    <div class="container calc-wide">
 
-        <div class="calc-controls">
-            <div class="calc-activity" role="group" aria-label="Tipo de actividad" data-i18n-aria="calc.activityGroup">
-                <button type="button" class="act-btn active" data-act="venta" data-i18n="calc.actVenta">Venta de bienes o servicios</button>
-                <button type="button" class="act-btn" data-act="transporte" data-i18n="calc.actTransporte">Transporte de pasajeros y entrega</button>
-                <button type="button" class="act-btn" data-act="hospedaje" data-i18n="calc.actHospedaje">Hospedaje</button>
+        <div class="calc-grid">
+            <div class="calc-izq">
+                <div class="calc-block">
+                    <span class="calc-block-l" data-i18n="calc.activityGroup">Tipo de actividad</span>
+                    <div class="calc-activity" role="group" aria-label="Tipo de actividad" data-i18n-aria="calc.activityGroup">
+                        <button type="button" class="act-btn active" data-act="venta" aria-pressed="true">
+                            <span data-i18n="calc.actVenta">Venta de bienes o servicios</span>
+                            <b class="act-tasa">2.5%</b>
+                        </button>
+                        <button type="button" class="act-btn" data-act="transporte" aria-pressed="false">
+                            <span data-i18n="calc.actTransporte">Transporte de pasajeros y entrega</span>
+                            <b class="act-tasa">2.1%</b>
+                        </button>
+                        <button type="button" class="act-btn" data-act="hospedaje" aria-pressed="false">
+                            <span data-i18n="calc.actHospedaje">Hospedaje</span>
+                            <b class="act-tasa">4%</b>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calc-rfc" role="group" aria-label="¿Le dio su RFC a la plataforma?" data-i18n-aria="calc.rfcGroup">
+                    <span class="calc-rfc-l" data-i18n="calc.rfcLabel">Le dio su RFC a la plataforma</span>
+                    <div class="calc-rfc-btns">
+                        <button type="button" class="rfc-btn active" data-rfc="si" aria-pressed="true" data-i18n="calc.rfcSi">Sí</button>
+                        <button type="button" class="rfc-btn" data-rfc="no" aria-pressed="false" data-i18n="calc.rfcNo">No</button>
+                    </div>
+                </div>
+
+                <div class="calc-slider">
+                    <div class="calc-slider-head">
+                        <label for="calcRange" data-i18n="calc.sliderLabel">Lo que usted cobra al mes, sin IVA</label>
+                        <span class="calc-anual-pill" id="calcAnualPill" data-i18n-js>$240,000 al año</span>
+                    </div>
+                    <div class="calc-amount" id="calcAmount" data-i18n-js>$20,000</div>
+                    <input type="range" id="calcRange" min="5000" max="60000" step="1000" value="20000" aria-describedby="calcAmount">
+                    <div class="calc-presets" role="group" aria-label="Montos frecuentes" data-i18n-aria="calc.presetsGroup">
+                        <button type="button" class="calc-preset" data-monto="10000" aria-pressed="false">$10,000</button>
+                        <button type="button" class="calc-preset active" data-monto="20000" aria-pressed="true">$20,000</button>
+                        <button type="button" class="calc-preset" data-monto="30000" aria-pressed="false">$30,000</button>
+                        <button type="button" class="calc-preset" data-monto="50000" aria-pressed="false">$50,000</button>
+                    </div>
+                </div>
             </div>
-            <div class="calc-rfc" role="group" aria-label="¿Le dio su RFC a la plataforma?" data-i18n-aria="calc.rfcGroup">
-                <span class="calc-rfc-l" data-i18n="calc.rfcLabel">Le dio su RFC a la plataforma</span>
-                <button type="button" class="rfc-btn active" data-rfc="si" aria-pressed="true" data-i18n="calc.rfcSi">Sí</button>
-                <button type="button" class="rfc-btn" data-rfc="no" aria-pressed="false" data-i18n="calc.rfcNo">No</button>
+
+            <div class="calc-der">
+                <div class="calc-recibo">
+                    <div class="recibo-cobra"><p><span data-i18n="calc.rCobra">La plataforma cobra</span><small id="calcCobraNota" data-i18n-js>el precio de su venta más $3,200 de IVA</small></p><b id="calcCobra">$23,200</b></div>
+                    <dl class="talonario" aria-live="polite">
+                        <div class="tal tal-dep" id="talDep"><dt data-i18n="calc.rDeposita">Le deposita</dt><dd class="tal-monto" id="calcDeposito">$21,100</dd><dd class="tal-nota" data-i18n="calc.rComision">antes de su comisión</dd></div>
+                        <div class="tal tal-iva" id="talIva"><dt data-i18n="calc.tIva">IVA</dt><dd id="calcIvaR" data-i18n-js>$1,600</dd></div>
+                        <div class="tal tal-isr" id="talIsr"><dt data-i18n="calc.tIsr">ISR</dt><dd id="calcIsr" data-i18n-js>$500</dd></div>
+                    </dl>
+                    <div class="recibo-desglose">
+                        <div class="rd-item">
+                            <span class="rd-dot rd-dep" aria-hidden="true"></span>
+                            <div>
+                                <small data-i18n="calc.bdDep">Depósito</small>
+                                <b id="calcBdDep" data-i18n-js>$21,100</b>
+                            </div>
+                        </div>
+                        <div class="rd-item">
+                            <span class="rd-dot rd-iva" aria-hidden="true"></span>
+                            <div>
+                                <small id="calcBdIvaLbl" data-i18n-js>IVA retenido (50%)</small>
+                                <b id="calcBdIva" data-i18n-js>$1,600</b>
+                            </div>
+                        </div>
+                        <div class="rd-item">
+                            <span class="rd-dot rd-isr" aria-hidden="true"></span>
+                            <div>
+                                <small id="calcBdIsrLbl" data-i18n-js>ISR retenido (2.5%)</small>
+                                <b id="calcBdIsr" data-i18n-js>$500</b>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="recibo-leyenda" id="calcTalones" data-i18n-js>La plataforma corta dos talones para el SAT, uno de ISR (2.5%) y otro de IVA (la mitad), y le deposita el resto. El ancho de cada parte es proporcional a los pesos.</p>
+                    <p class="calc-contexto" id="calcContexto" data-i18n-js></p>
+                    <p class="calc-anual" id="calcAnual" data-i18n-js></p>
+                </div>
+
+                <div class="calc-verdict" id="calcVerdict" data-i18n-js></div>
+
+                <p class="fuente"><span data-i18n="fte.calc">Arts. 113-A y 113-C LISR · Ley de Ingresos 2026, art. 25, fr. VI · Art. 18-J LIVA</span> <a class="fuente-ir" href="#fuentes-calculadora" data-i18n="fte.ir">Fuentes y verificación</a></p>
             </div>
         </div>
-
-        <div class="calc-slider">
-            <label for="calcRange" data-i18n="calc.sliderLabel">Lo que usted cobra al mes, sin IVA</label>
-            <div class="calc-amount" id="calcAmount" data-i18n-js>$20,000</div>
-            <input type="range" id="calcRange" min="5000" max="60000" step="1000" value="20000" aria-describedby="calcAmount">
-        </div>
-
-        <div class="calc-recibo">
-            <div class="recibo-cobra"><p><span data-i18n="calc.rCobra">La plataforma cobra</span><small id="calcCobraNota" data-i18n-js>el precio de su venta más $3,200 de IVA</small></p><b id="calcCobra">$23,200</b></div>
-            <dl class="talonario" aria-live="polite">
-                <div class="tal tal-dep" id="talDep"><dt data-i18n="calc.rDeposita">Le deposita</dt><dd class="tal-monto" id="calcDeposito">$21,100</dd><dd class="tal-nota" data-i18n="calc.rComision">antes de su comisión</dd></div>
-                <div class="tal tal-iva" id="talIva"><dt data-i18n="calc.tIva">IVA</dt><dd id="calcIvaR" data-i18n-js>$1,600</dd></div>
-                <div class="tal tal-isr" id="talIsr"><dt data-i18n="calc.tIsr">ISR</dt><dd id="calcIsr" data-i18n-js>$500</dd></div>
-            </dl>
-            <p class="recibo-leyenda" id="calcTalones" data-i18n-js>La plataforma corta dos talones para el SAT, uno de ISR (2.5%) y otro de IVA (la mitad), y le deposita el resto. El ancho de cada parte es proporcional a los pesos.</p>
-            <p class="calc-contexto" id="calcContexto" data-i18n-js></p>
-            <p class="calc-anual" id="calcAnual" data-i18n-js></p>
-        </div>
-
-        <div class="calc-verdict" id="calcVerdict" data-i18n-js></div>
-
-        <p class="fuente"><span data-i18n="fte.calc">Arts. 113-A y 113-C LISR · Ley de Ingresos 2026, art. 25, fr. VI · Art. 18-J LIVA</span> <a class="fuente-ir" href="#fuentes-calculadora" data-i18n="fte.ir">Fuentes y verificación</a></p>
 
         <div class="lif" id="lif2027">
-            <h3 class="lif-titulo" data-i18n="lif.titulo">La Ley de Ingresos 2027 conserva la retención de 2.5%</h3>
-            <p class="lif-lead" data-i18n="lif.lead">El 1% está en la Ley del ISR (art. 113-A, párrafo tercero, fracción III). El 2.5% viene de la Ley de Ingresos, que se aprueba cada año y solo rige ese año, y por eso la tasa de 2027 dependía de una ley nueva. Esa ley se publicó en el Diario Oficial de la Federación el 13 de noviembre de 2026 y conserva el 2.5% (art. 25, fracción VI). Entra en vigor el 1 de enero de 2027, así que la retención por venta de bienes o servicios no cambia con el año. Las tasas de transporte y entrega (2.1%) y de hospedaje (4%) están en la Ley del ISR, y la reforma a esa ley publicada el mismo día no las modifica.</p>
-            <ol class="lif-ruta">
-                <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://gaceta.diputados.gob.mx/Gaceta/66/2026/sep/pef2027.html" target="_blank" rel="noopener noreferrer" data-i18n="lif.p1">Iniciativa</a><time class="lif-fecha" datetime="2026-09-08" data-fecha="2026-09-08" data-i18n-js>08-sep-2026</time><span class="lif-nota" data-i18n="lif.p1n">El Ejecutivo la envía al Congreso</span></li>
-                <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://www.canaldelcongreso.gob.mx/noticias/10320" target="_blank" rel="noopener noreferrer" data-i18n="lif.p2">Cámara de Diputados</a><time class="lif-fecha" datetime="2026-10-15" data-fecha="2026-10-15" data-i18n-js>15-oct-2026</time><span class="lif-nota" data-i18n="lif.p2n">Aprobada con cambios</span></li>
-                <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://comunicacionsocial.senado.gob.mx/informacion/comunicados/16663-senado-aprueba-ley-de-ingresos-de-la-federacion-para-2027-remite-el-proyecto-al-ejecutivo-federal" target="_blank" rel="noopener noreferrer" data-i18n="lif.p3">Senado</a><time class="lif-fecha" datetime="2026-10-27" data-fecha="2026-10-27" data-i18n-js>27-oct-2026</time><span class="lif-nota" data-i18n="lif.p3n">Aprobada sin cambios</span></li>
-                <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://sidof.segob.gob.mx/notas/5803757" target="_blank" rel="noopener noreferrer" data-i18n="lif.p4">Diario Oficial</a><time class="lif-fecha" datetime="2026-11-13" data-fecha="2026-11-13" data-i18n-js>13-nov-2026</time><span class="lif-nota" data-i18n="lif.p4n">Publicada</span></li>
-                <li class="lif-paso" data-estado="sigue"><span class="lif-nombre" data-i18n="lif.p5">Entra en vigor</span><time class="lif-fecha" datetime="2027-01-01" data-fecha="2027-01-01" data-i18n-js>01-ene-2027</time><span class="lif-nota" data-i18n="lif.p5n">Primer transitorio de la ley</span></li>
-            </ol>
-            <p class="lif-tasas-t" data-i18n="lif.tasasT">Retención de ISR por venta de bienes o servicios, por año</p>
-            <ul class="lif-anios">
-                <li class="lif-anio lif-a25"><span class="lif-ano">2025</span><b class="lif-tasa">1%</b><span class="lif-ley" data-i18n="lif.a25">art. 113-A, párrafo tercero, fracción III de la Ley del ISR</span></li>
-                <li class="lif-anio lif-a26"><span class="lif-ano">2026</span><b class="lif-tasa">2.5%</b><span class="lif-ley" data-i18n="lif.a26">art. 25, fracción VI de la Ley de Ingresos 2026, vigente hasta el 31 de diciembre</span></li>
-                <li class="lif-anio lif-a27"><span class="lif-ano">2027</span><b class="lif-tasa">2.5%</b><span class="lif-ley" data-i18n="lif.a27">art. 25, fracción VI de la Ley de Ingresos 2027, que entra en vigor el 1 de enero de 2027</span></li>
-            </ul>
+            <div class="lif-top">
+                <div class="lif-copy">
+                    <h3 class="lif-titulo" data-i18n="lif.titulo">La Ley de Ingresos 2027 conserva la retención de 2.5%</h3>
+                    <p class="lif-lead" data-i18n="lif.lead">El 1% está en la Ley del ISR (art. 113-A, párrafo tercero, fracción III). El 2.5% viene de la Ley de Ingresos, que se aprueba cada año y solo rige ese año, y por eso la tasa de 2027 dependía de una ley nueva. Esa ley se publicó en el Diario Oficial de la Federación el 13 de noviembre de 2026 y conserva el 2.5% (art. 25, fracción VI). Entra en vigor el 1 de enero de 2027, así que la retención por venta de bienes o servicios no cambia con el año. Las tasas de transporte y entrega (2.1%) y de hospedaje (4%) están en la Ley del ISR, y la reforma a esa ley publicada el mismo día no las modifica.</p>
+                </div>
+                <div class="lif-tasas">
+                    <p class="lif-tasas-t" data-i18n="lif.tasasT">Retención de ISR por venta de bienes o servicios, por año</p>
+                    <ul class="lif-anios">
+                        <li class="lif-anio lif-a25"><div class="lif-anio-head"><span class="lif-ano">2025</span><em class="lif-estado" data-i18n="lif.e25">Anterior</em></div><b class="lif-tasa">1%</b><span class="lif-ley" data-i18n="lif.a25">art. 113-A, párrafo tercero, fracción III de la Ley del ISR</span></li>
+                        <li class="lif-anio lif-a26"><div class="lif-anio-head"><span class="lif-ano">2026</span><em class="lif-estado" data-i18n="lif.e26">Vigente</em></div><b class="lif-tasa">2.5%</b><span class="lif-ley" data-i18n="lif.a26">art. 25, fracción VI de la Ley de Ingresos 2026, vigente hasta el 31 de diciembre</span></li>
+                        <li class="lif-anio lif-a27"><div class="lif-anio-head"><span class="lif-ano">2027</span><em class="lif-estado" data-i18n="lif.e27">Desde 1 ene</em></div><b class="lif-tasa">2.5%</b><span class="lif-ley" data-i18n="lif.a27">art. 25, fracción VI de la Ley de Ingresos 2027, que entra en vigor el 1 de enero de 2027</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="lif-ruta-caja">
+                <p class="lif-ruta-t" data-i18n="lif.rutaT">Ruta legislativa de la Ley de Ingresos 2027</p>
+                <ol class="lif-ruta">
+                    <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://gaceta.diputados.gob.mx/Gaceta/66/2026/sep/pef2027.html" target="_blank" rel="noopener noreferrer" data-i18n="lif.p1">Iniciativa</a><time class="lif-fecha" datetime="2026-09-08" data-fecha="2026-09-08" data-i18n-js>08-sep-2026</time><span class="lif-nota" data-i18n="lif.p1n">El Ejecutivo la envía al Congreso</span></li>
+                    <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://www.canaldelcongreso.gob.mx/noticias/10320" target="_blank" rel="noopener noreferrer" data-i18n="lif.p2">Cámara de Diputados</a><time class="lif-fecha" datetime="2026-10-15" data-fecha="2026-10-15" data-i18n-js>15-oct-2026</time><span class="lif-nota" data-i18n="lif.p2n">Aprobada con cambios</span></li>
+                    <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://comunicacionsocial.senado.gob.mx/informacion/comunicados/16663-senado-aprueba-ley-de-ingresos-de-la-federacion-para-2027-remite-el-proyecto-al-ejecutivo-federal" target="_blank" rel="noopener noreferrer" data-i18n="lif.p3">Senado</a><time class="lif-fecha" datetime="2026-10-27" data-fecha="2026-10-27" data-i18n-js>27-oct-2026</time><span class="lif-nota" data-i18n="lif.p3n">Aprobada sin cambios</span></li>
+                    <li class="lif-paso" data-estado="hecho"><a class="lif-nombre" href="https://sidof.segob.gob.mx/notas/5803757" target="_blank" rel="noopener noreferrer" data-i18n="lif.p4">Diario Oficial</a><time class="lif-fecha" datetime="2026-11-13" data-fecha="2026-11-13" data-i18n-js>13-nov-2026</time><span class="lif-nota" data-i18n="lif.p4n">Publicada</span></li>
+                    <li class="lif-paso" data-estado="sigue"><span class="lif-nombre" data-i18n="lif.p5">Entra en vigor</span><time class="lif-fecha" datetime="2027-01-01" data-fecha="2027-01-01" data-i18n-js>01-ene-2027</time><span class="lif-nota" data-i18n="lif.p5n">Primer transitorio de la ley</span></li>
+                </ol>
+            </div>
             <p class="fuente"><span data-i18n="fte.lif">Ley de Ingresos 2027, DOF 13-nov-2026</span> <a class="fuente-ir" href="#fuentes-lif" data-i18n="fte.ir">Fuentes y verificación</a></p>
         </div>
     </div>
@@ -561,7 +623,7 @@
             <!-- Formulario de respaldo por si el embed de Substack no carga -->
             <noscript>
                 <p class="newsletter-fallback">
-                    Suscríbase en <a href="https://fiscoabierto.substack.com" target="_blank">fiscoabierto.substack.com</a>
+                    Suscríbase en <a href="https://fiscoabierto.substack.com" target="_blank" rel="noopener noreferrer">fiscoabierto.substack.com</a>
                 </p>
             </noscript>
         </div>

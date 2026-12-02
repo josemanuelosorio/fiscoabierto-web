@@ -29,6 +29,7 @@ function el(cls) {
     querySelector: () => el(), querySelectorAll: () => [el(),el(),el()],
     appendChild(c){ this.children.push(c); return c; }, removeChild(){}, insertBefore(){}, setAttribute(){}, removeAttribute(){},
     addEventListener(){}, removeEventListener(){}, closest: () => el(), focus(){}, blur(){},
+    play: () => ({ catch(){} }), pause(){}, load(){}, remove(){}, replaceChildren(){}, append(){},
     getContext: () => ({ clearRect(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, arc(){}, fill(){}, setTransform(){} }),
     getAttribute(){return null},
     get parentNode(){ return el('padre-de-mentiras'); },

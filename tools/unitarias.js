@@ -127,12 +127,11 @@ test('mapa: cada estado declara si su ley se confirmó en el texto vigente, y el
 });
 
 // Portada. La serie arma sus claves de texto con el nombre de cada escena, así
-// que una clave que falte no truena: se vería su nombre en pantalla. Y el video
-// del iPhone es una copia renderizada de la serie: si la serie cambia y el
-// video no se vuelve a hacer, el teléfono y la computadora dirían cosas distintas.
+// que una clave que falte no truena: se vería su nombre en pantalla. Además se
+// vigila que los dos videos mudos de fondo (escritorio 16:9 y móvil vertical
+// centrado) y sus pósters existan y se mantengan dentro de su presupuesto.
 const fs = require('fs');
 const path = require('path');
-const selloPortada = require('./sello-portada');
 const textos = require('../js/datos/traducciones.js');
 
 test('portada: cada texto que pide la serie existe en español y en inglés', () => {
@@ -147,13 +146,55 @@ test('portada: cada texto que pide la serie existe en español y en inglés', ()
   assert.deepEqual(Object.keys(textos.es).filter((k) => k.startsWith('serie.') && !claves.includes(k)), []);
 });
 
-test('portada: el video del iPhone corresponde a la serie en vivo y no pesa de más', () => {
-  const sello = JSON.parse(fs.readFileSync(path.join(__dirname, '../portada/serie.json'), 'utf8'));
-  assert.equal(sello.entradas, selloPortada(), 'la serie cambió después del último render: correr node tools/render-portada.js');
-  for (const lang of ['es', 'en']) {
-    const bytes = fs.statSync(path.join(__dirname, '../portada/serie-' + lang + '.mp4')).size;
-    assert.equal(bytes, sello.archivos[lang].bytes, 'serie-' + lang + '.mp4 no es el archivo que anota el sello');
-    assert.ok(bytes <= 1.5 * 1024 * 1024, 'serie-' + lang + '.mp4 pasa de 1.5 MiB: ' + bytes);
+test('portada: los videos y pósters de fondo existen, van sin audio y con moov al inicio', () => {
+  const portada = path.join(__dirname, '../portada');
+  const cajas = (buf, desde, hasta, visita) => {
+    let p = desde;
+    while (p + 8 <= hasta) {
+      let tam = buf.readUInt32BE(p), cab = 8;
+      const tipo = buf.toString('latin1', p + 4, p + 8);
+      if (tam === 1) { tam = Number(buf.readBigUInt64BE(p + 8)); cab = 16; }
+      if (tam < cab) break;
+      visita(tipo, p, p + cab, p + tam);
+      p += tam;
+    }
+  };
+  const revisarMp4 = (nombre, topeBytes) => {
+    const buf = fs.readFileSync(path.join(portada, nombre));
+    assert.ok(buf.length > 100 * 1024 && buf.length <= topeBytes, nombre + ' fuera de presupuesto: ' + buf.length);
+    let posMoov = -1, posMdat = -1, tieneVideo = false, tieneAudio = false;
+    const baja = (ini, fin, nivel) => cajas(buf, ini, fin, (tipo, pos, a, b) => {
+      if (nivel === 0 && tipo === 'moov') posMoov = pos;
+      if (nivel === 0 && tipo === 'mdat' && posMdat < 0) posMdat = pos;
+      if (tipo === 'moov' || tipo === 'trak' || tipo === 'mdia') baja(a, b, nivel + 1);
+      else if (tipo === 'hdlr') {
+        const sub = buf.toString('latin1', a + 8, a + 12);
+        if (sub === 'vide') tieneVideo = true;
+        if (sub === 'soun') tieneAudio = true;
+      }
+    });
+    baja(0, buf.length, 0);
+    assert.ok(posMoov >= 0 && posMdat >= 0 && posMoov < posMdat, nombre + ': falta faststart (moov en ' + posMoov + ', mdat en ' + posMdat + ')');
+    assert.ok(tieneVideo, nombre + ': sin pista de video');
+    assert.ok(!tieneAudio, nombre + ': trae pista de audio y rompería reproducción automática en iOS');
+  };
+  revisarMp4('fondo.mp4', 1.8 * 1024 * 1024);
+  revisarMp4('fondo-movil.mp4', 1.2 * 1024 * 1024);
+  const poster = fs.statSync(path.join(portada, 'poster.webp')).size;
+  const posterMov = fs.statSync(path.join(portada, 'poster-movil.webp')).size;
+  assert.ok(poster > 1024 && poster <= 80 * 1024, 'poster.webp fuera de presupuesto: ' + poster);
+  assert.ok(posterMov > 1024 && posterMov <= 80 * 1024, 'poster-movil.webp fuera de presupuesto: ' + posterMov);
+});
+
+test('calculadora: las tasas iniciales en los botones de actividad coinciden con retencion.js', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const botones = [...html.matchAll(/<button[^>]*class="act-btn[^"]*"[^>]*data-act="(\w+)"[^>]*>[\s\S]*?<b class="act-tasa">([^<]+)<\/b>[\s\S]*?<\/button>/g)];
+  assert.equal(botones.length, 3, 'se esperaban 3 botones de actividad con .act-tasa');
+  for (const [, act, pintada] of botones) {
+    assert.ok(calculoRetencion.ACTS[act], 'actividad desconocida en botón: ' + act);
+    const v = calculoRetencion.ACTS[act].now * 100;
+    const esperada = (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '%';
+    assert.equal(pintada.trim(), esperada, act + ': .act-tasa dice ' + pintada + ' y retencion.js dice ' + esperada);
   }
 });
 
