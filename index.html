@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fisco Abierto | Su situación fiscal en la economía digital mexicana</title>
+    <title>Fisco Abierto | Pagos digitales e impuestos en México</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <meta name="description" content="Herramienta gratuita para entender sus obligaciones fiscales si genera ingresos en plataformas digitales en México. Mercado Libre, Uber, Airbnb, freelance y más.">
+    <meta name="description" content="Herramienta gratuita para entender sus obligaciones fiscales en México al cobrar por pagos digitales: transferencias, terminales, plataformas y honorarios.">
     <link rel="stylesheet" href="css/sitio.css">
 </head>
 <body>
@@ -21,6 +21,7 @@
             <span class="logo-word"><span class="logo-word-a">Fisco</span><span class="logo-word-b">Abierto</span></span>
         </a>
         <div class="nav-links">
+            <a href="#pagos" data-i18n="nav.payments">Pagos</a>
             <a href="aprende/" data-con-idioma="aprende/" data-i18n="nav.learn">Aprende</a>
             <a href="#faq" data-i18n="nav.faq">FAQ</a>
             <a href="#newsletter" data-i18n="nav.newsletter">Newsletter</a>
@@ -42,14 +43,15 @@
     <div class="hero-velo" aria-hidden="true"></div>
     <div class="container hero-dos">
         <div class="hero-titular">
-            <h1 data-i18n="hero.title">Lo que le retiene su plataforma, explicado.</h1>
-            <p data-i18n="hero.description">La ley fiscal de plataformas digitales, traducida a pesos y con su artículo.</p>
+            <h1 data-i18n="hero.title">Sus pagos digitales ante el SAT, explicados.</h1>
+            <p data-i18n="hero.description">Transferencias, terminales, plataformas y honorarios en México, traducidos a pesos y con su artículo.</p>
             <a href="#diagnostico" class="hero-cta" data-i18n="hero.cta">Hacer mi diagnóstico fiscal</a>
         </div>
         <!-- La serie. El HTML trae la primera escena completa, que es lo que se ve
              sin JS; js/portada.js la anima y la va cambiando. Es decorativa para
              un lector de pantalla: las mismas cifras están en la calculadora. -->
         <div class="hero-serie">
+            <p class="hero-serie-etiqueta" aria-hidden="true" data-i18n="hero.serieLabel">Ejemplo en plataforma de intermediación</p>
             <div class="serie" id="serie" aria-hidden="true">
                 <div class="serie-cuenta">
                     <p class="serie-caso" data-i18n-js>Vende un producto de $1,000 en una plataforma.</p>
@@ -73,16 +75,26 @@
         <div class="stats-band">
             <div class="stats-aside">
                 <div>
-                    <h2 data-i18n="stats.title">Cifras de 2026 sobre la economía de plataformas en México</h2>
+                    <h2 data-i18n="stats.title">Cifras de 2026 sobre pagos y plataformas digitales en México</h2>
                     <p class="section-subtitle" data-i18n="stats.subtitle">Cada cifra lleva su fuente oficial.</p>
                     <p class="fuente"><a class="fuente-ir" href="#fuentes-cifras" data-i18n="fte.ir">Fuentes y verificación</a></p>
                 </div>
             </div>
             <div class="stats-items">
-                <!-- El marco se pega y las siete fichas viven apiladas en el mismo
+                <!-- El marco se pega y las fichas viven apiladas en el mismo
                      punto: por eso quedan centradas y deja de sentirse a la deriva.
                      El track de arriba es el recorrido del bloqueo. -->
                 <div class="stats-pin">
+                <div class="stats-item">
+                    <div class="stat-number" data-count="36.8" data-prefix="+" data-suffix="%" data-decimals="1">+36.8%</div>
+                    <div class="stat-label" data-i18n="stats.stat0a">crecieron las transferencias SPEI entre usuarios finales en 2025 (7,302.4 millones de operaciones)</div>
+                    <div class="stat-source" data-i18n="stats.src0a">Banxico, Informe Anual sobre las Infraestructuras de los Mercados Financieros 2025, gráfica 3.2</div>
+                </div>
+                <div class="stats-item">
+                    <div class="stat-number" data-count="71.2" data-prefix="" data-suffix="%" data-decimals="1">71.2%</div>
+                    <div class="stat-label" data-i18n="stats.stat0b">de las 7,237,991 terminales punto de venta en México operan mediante agregadores</div>
+                    <div class="stat-source" data-i18n="stats.src0b">CNBV, Panorama Anual de Inclusión Financiera 2026, cifras a diciembre de 2025</div>
+                </div>
                 <div class="stats-item">
                     <div class="stat-number" data-count="1.75" data-prefix="" data-suffix="M" data-decimals="2">1.75M</div>
                     <div class="stat-label" data-i18n="stats.stat1">repartidores y conductores de plataformas registrados ante el IMSS</div>
@@ -124,12 +136,101 @@
     </div>
 </section>
 
+<!-- PAGOS DIGITALES: CINCO RUTAS Y REGISTROS -->
+<section class="pagos-section" id="pagos">
+    <div class="container blk-head-wrap">
+        <div class="blk-head">
+            <h2 class="blk-title"><span data-i18n="pagos.titleA">El impuesto lo causa su actividad;</span> <span class="pagos-acento" data-i18n="pagos.titleMark">el medio deja el registro</span></h2>
+            <p class="blk-lead" data-i18n="pagos.lead">Cobrar por transferencia, tarjeta, plataforma o factura no crea un impuesto aparte. Lo que cambia según cómo cobra es quién retiene, qué queda registrado ante el SAT y qué comprobantes debe conservar.</p>
+        </div>
+    </div>
+    <div class="container pagos-wide">
+        <ol class="rutas-grid">
+            <li class="ruta-card">
+                <div class="ruta-cabeza"><span class="ruta-n">01</span><h3 class="ruta-t" data-i18n="pagos.r1.t">Plataformas de intermediación</h3></div>
+                <p class="ruta-cuerpo" data-i18n="pagos.r1.d">Usted vende, maneja, reparte o renta mediante una aplicación que conecta a clientes con usted (art. 18-B, fracción II LIVA). Si la plataforma cobra por cuenta de usted, retiene ISR e IVA de forma automática (arts. 113-A LISR y 18-J LIVA). Si una operación pactada en la plataforma se cobra directo al cliente, sigue dentro de ese régimen (art. 113-A, párrafo cuarto LISR).</p>
+                <a class="ruta-ir" href="#calculadora" data-i18n="pagos.r1.ir">Calcular retención en plataforma</a>
+            </li>
+            <li class="ruta-card">
+                <div class="ruta-cabeza"><span class="ruta-n">02</span><h3 class="ruta-t" data-i18n="pagos.r2.t">Transferencia directa (SPEI, DiMo, CoDi) y efectivo</h3></div>
+                <p class="ruta-cuerpo" data-i18n="pagos.r2.d">No hay retención automática de plataforma. Si el abono viene de una venta o servicio, usted declara ese ingreso y emite factura electrónica (CFDI). Si reúne los requisitos del Régimen Simplificado de Confianza (RESICO), uno de ellos es el tope anual de ingresos, que sube a $5,000,000 en 2027 (reforma al art. 113-E LISR, DOF 13-nov-2026). Si el depósito es un traspaso propio o un préstamo, conserve respaldo (arts. 90 y 91 LISR). Además, las cuentas Nivel 2 Bis de Banxico admiten hasta 15,000 UDIS al mes y un máximo de 3,000 UDIS en efectivo (Circular 11/2026).</p>
+                <a class="ruta-ir" href="#diagnostico" data-i18n="pagos.r2.ir">Revisar mi caso en el diagnóstico</a>
+            </li>
+            <li class="ruta-card">
+                <div class="ruta-cabeza"><span class="ruta-n">03</span><h3 class="ruta-t" data-i18n="pagos.r3.t">Terminal punto de venta o liga de cobro (tarjeta)</h3></div>
+                <p class="ruta-cuerpo" data-i18n="pagos.r3.d">Al cobrar con tarjeta, el proveedor de la terminal descuenta su comisión más IVA antes de depositarle y le emite CFDI por esa comisión. Por ejemplo, con una tarifa de 3.5% más IVA sobre una venta de $1,000, se descuentan $35 de comisión y $5.60 de IVA sobre comisión, así que le liquidan $959.40 antes de otros ajustes. Ante el SAT usted declara el precio total de la venta y emite CFDI individual o global.</p>
+                <a class="ruta-ir" href="#diagnostico" data-i18n="pagos.r3.ir">Revisar obligaciones de cobro directo</a>
+            </li>
+            <li class="ruta-card">
+                <div class="ruta-cabeza"><span class="ruta-n">04</span><h3 class="ruta-t" data-i18n="pagos.r4.t">Cobros del extranjero y activos virtuales</h3></div>
+                <p class="ruta-cuerpo" data-i18n="pagos.r4.d">Si presta servicios a clientes fuera de México, el ISR se declara en México según su régimen. En cambio, la tasa de 0% de IVA por exportación de servicios exige requisitos estrictos. Para servicios de tecnologías de la información, el pago debe llegar por medios electrónicos desde una institución financiera extranjera hacia una cuenta bancaria en México (art. 29, fracción IV, inciso i) LIVA). Para criptomonedas no existe un régimen especial.</p>
+                <a class="ruta-ir" href="#faq" data-i18n="pagos.r4.ir">Ver preguntas frecuentes</a>
+            </li>
+            <li class="ruta-card ruta-card-ancha">
+                <div class="ruta-cabeza"><span class="ruta-n">05</span><h3 class="ruta-t" data-i18n="pagos.r5.t">Pagos periódicos con factura de honorarios (empresa o gestora)</h3></div>
+                <p class="ruta-cuerpo"><span data-i18n="pagos.r5.d1">Recibir pagos periódicos por transferencia y emitir facturas no define por sí solo la relación. Primero conviene revisar si trabaja con horario, instrucciones y supervisión bajo subordinación (arts. 20, 21, 12 a 15 y 291-A LFT). En ese caso puede pedir orientación laboral gratuita en</span> <a href="https://www.gob.mx/profedet" target="_blank" rel="noopener noreferrer" data-i18n="fte.profedet">PROFEDET</a><span data-i18n="pagos.r5.d2">. También existen los asimilados a salarios, que no causan IVA (art. 14 LIVA). Aplican si presta servicios en las instalaciones de un cliente del que obtuvo más del 50% de sus honorarios del año anterior, o si elige esa opción por escrito ante una empresa (art. 94, fracciones IV y V LISR). Por último, si presta servicios personales independientes reales a una persona moral en México gravados al 16% de IVA, la empresa retiene 1.25% de ISR en RESICO (art. 113-J LISR) o 10% en servicios profesionales (art. 106 LISR). Además retiene dos terceras partes del IVA (art. 1o.-A, fracción II, inciso a) LIVA y art. 3, fracción I, inciso a) RLIVA).</span></p>
+                <a class="ruta-ir" href="#diagnostico" data-i18n="pagos.r5.ir">Evaluar este caso en el diagnóstico</a>
+            </li>
+        </ol>
+
+        <div class="medios-bloque">
+            <h3 class="medios-titulo" data-i18n="medios.titulo">Qué registra cada medio de pago</h3>
+            <div class="medios-wrap">
+                <table class="medios-tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col" data-i18n="medios.c1">Medio de pago</th>
+                            <th scope="col" data-i18n="medios.c2">Qué queda registrado</th>
+                            <th scope="col" data-i18n="medios.c3">Quién informa al SAT y fundamento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-i18n="medios.r1.a">Efectivo depositado en banco</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r1.b">Depósito en su cuenta</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r1.c">El banco informa cada mes (día 17) si el acumulado en efectivo rebasa $15,000 en esa institución (art. 55, fracción IV LISR).</span></td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="medios.r2.a">Transferencia (SPEI, DiMo, CoDi)</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r2.b">Abono y comprobante electrónico</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r2.c">Excluida del reporte de $15,000 en efectivo (art. 55, último párrafo LISR). El SAT puede requerir estados de cuenta (arts. 32-B, fracción IV y 42 CFF, y art. 142, fracción IV LIC) y presumir ingresos no registrados (art. 59, fracción III CFF).</span></td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="medios.r3.a">Tarjeta en terminal o liga de cobro</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r3.b">Cargo al cliente, comisión y liquidación</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r3.c">Queda en su estado de cuenta y en el CFDI de comisiones del proveedor. El SAT puede requerir información bancaria en revisión (arts. 32-B, fracción IV y 42 CFF).</span></td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="medios.r4.a">Monedero regulado (IFPE)</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r4.b">Abonos y retiros en cuenta de fondos</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r4.c">La institución entrega información para fines fiscales cuando la autoridad hacendaria la solicita (art. 73, fracción IV Ley Fintech, y art. 59, fracción III CFF).</span></td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="medios.r5.a">Plataforma de intermediación</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r5.b">Ventas, viajes o estancias y retenciones</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r5.c">Reporte mensual con RFC y CLABE (art. 113-C LISR y art. 18-J LIVA) y acceso en línea para comprobar cumplimiento fiscal (art. 30-B CFF).</span></td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="medios.r6.a">Préstamos, donativos o premios</td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c2">Qué queda registrado</span><span data-i18n="medios.r6.b">Movimiento respaldado con documento</span></td>
+                            <td><span class="medios-celda-l" aria-hidden="true" data-i18n="medios.c3">Quién informa al SAT y fundamento</span><span data-i18n="medios.r6.c">Usted los informa en la declaración anual si en conjunto pasan de $600,000 en el año (art. 90 LISR). La discrepancia fiscal excluye traspasos propios y a cónyuge, ascendientes o descendientes en línea recta en primer grado (art. 91 LISR).</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="medios-nota" data-i18n="medios.nota">El pago electrónico también es uno de los requisitos legales (junto con el CFDI y las demás reglas de cada régimen) para deducir gastos de negocio mayores a $2,000 (art. 27, fracción III LISR) y deducciones personales como honorarios médicos y gastos hospitalarios (art. 151, fracción I LISR).</p>
+        </div>
+
+        <p class="fuente"><span data-i18n="fte.pagos">Ley de Economía Digital (DOF 04-nov-2026) · Acuerdo SHCP 177/2026 · Banxico Circulares 9 y 11/2026 · LISR, LIVA, CFF, LIC, Ley Fintech y LFT</span> <a class="fuente-ir" href="#fuentes-pagos" data-i18n="fte.ir">Fuentes y verificación</a></p>
+    </div>
+</section>
+
 <!-- CUANTO TE RETIENEN, EN PESOS -->
 <section class="calc-section" id="calculadora">
     <div class="container blk-head-wrap">
         <div class="blk-head">
             <h2 class="blk-title reveal"><span data-i18n="calc.titleA">Lo que retiene la plataforma y lo que</span> <span class="mark-hl" data-i18n="calc.titleMark">le deposita</span></h2>
-            <p class="blk-lead reveal reveal-delay-1" data-i18n="calc.lead">La plataforma cobra el precio de su venta más el IVA, retiene una parte de cada impuesto y le deposita el resto. Elija su actividad, indique si le dio su RFC a la plataforma y mueva la barra.</p>
+            <p class="blk-lead reveal reveal-delay-1" data-i18n="calc.lead">Aplica si cobra mediante una plataforma digital de intermediación (Mercado Libre, Amazon, Uber, DiDi, Rappi o Airbnb). La plataforma cobra el precio de su venta más el IVA, retiene una parte de cada impuesto y le deposita el resto. Elija su actividad, indique si le dio su RFC a la plataforma y mueva la barra.</p>
         </div>
     </div>
     <div class="container calc-wide">
@@ -253,7 +354,7 @@
 <!-- VIDEOS EXPLICATIVOS -->
 <section class="vid-section" id="videos">
     <div class="container">
-        <h2 class="vid-oculto" data-i18n="vid.title">Retenciones y reportes al SAT, en video</h2>
+        <h2 class="vid-oculto" data-i18n="vid.title">Retenciones y reportes de plataformas digitales al SAT, en video</h2>
         <div class="vid-head">
             <h3 class="vid-now" id="vidNow" aria-live="polite"><span class="vid-now-n" id="vidNowN">01</span><span id="vidNowT" data-i18n-js>Cómo le retienen</span></h3>
             <button type="button" class="vid-voz" id="vidVoz" aria-controls="vidPlayer" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h2.4L8 3v10L4.4 10H2z"/><path class="onda" d="M10.3 5.6a3.4 3.4 0 0 1 0 4.8M12.3 3.8a6 6 0 0 1 0 8.4"/></svg><span data-i18n="vid.listen">Escuchar</span></button>
@@ -407,9 +508,9 @@
                 <li class="tram-item" id="tram-01"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/inscripcion-y-aviso-al-rfc" target="_blank" rel="noopener noreferrer"><span class="tram-n">01</span><span class="tram-t" data-i18n="tram.t1">Inscríbase en el RFC</span><span class="tram-d" data-i18n="tram.d1">Con cita en el SAT, identificación y comprobante de domicilio (ficha 1/CFF, Anexo 2 RMF 2026).</span></a></li>
                 <li class="tram-item" id="tram-02"><a class="tram-card" href="https://satid.sat.gob.mx/" target="_blank" rel="noopener noreferrer"><span class="tram-n">02</span><span class="tram-t" data-i18n="tram.t2">Genere su contraseña</span><span class="tram-d" data-i18n="tram.d2">En SAT ID, desde el celular, con su identificación oficial.</span></a></li>
                 <li class="tram-item" id="tram-03"><a class="tram-card" href="https://www.sat.gob.mx/minisitio/BuzonTributario/index.html" target="_blank" rel="noopener noreferrer"><span class="tram-n">03</span><span class="tram-t" data-i18n="tram.t3">Habilite su buzón tributario</span><span class="tram-d" data-i18n="tram.d3">Ahí le llegan los avisos del SAT.</span></a></li>
-                <li class="tram-item" id="tram-04"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/constancia-de-situacion-fiscal" target="_blank" rel="noopener noreferrer"><span class="tram-n">04</span><span class="tram-t" data-i18n="tram.t4">Descargue su constancia de situación fiscal</span><span class="tram-d" data-i18n="tram.d4">Revise que diga plataformas tecnológicas. Es la que le pide la plataforma.</span></a></li>
-                <li class="tram-item" id="tram-05"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/inscripcion-y-aviso-al-rfc" target="_blank" rel="noopener noreferrer"><span class="tram-n">05</span><span class="tram-t" data-i18n="tram.t5">Actualice sus obligaciones</span><span class="tram-d" data-i18n="tram.d5">Para agregar el régimen de plataformas a un RFC que ya tenía.</span></a></li>
-                <li class="tram-item" id="tram-06"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/declaraciones-pf" target="_blank" rel="noopener noreferrer"><span class="tram-n">06</span><span class="tram-t" data-i18n="tram.t6">Presente su declaración</span><span class="tram-d" data-i18n="tram.d6">Cada mes si su retención es un anticipo, y la anual en abril.</span><span class="tram-plazo" id="tramPlazo" data-i18n-js></span></a></li>
+                <li class="tram-item" id="tram-04"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/constancia-de-situacion-fiscal" target="_blank" rel="noopener noreferrer"><span class="tram-n">04</span><span class="tram-t" data-i18n="tram.t4">Descargue su constancia de situación fiscal</span><span class="tram-d" data-i18n="tram.d4">Revise que incluya el régimen que le corresponde (plataformas, RESICO o actividad empresarial y profesional).</span></a></li>
+                <li class="tram-item" id="tram-05"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/inscripcion-y-aviso-al-rfc" target="_blank" rel="noopener noreferrer"><span class="tram-n">05</span><span class="tram-t" data-i18n="tram.t5">Actualice sus obligaciones</span><span class="tram-d" data-i18n="tram.d5">Para agregar o ajustar el régimen fiscal que le corresponde en un RFC que ya tenía.</span></a></li>
+                <li class="tram-item" id="tram-06"><a class="tram-card" href="https://www.sat.gob.mx/portal/public/tramites/declaraciones-pf" target="_blank" rel="noopener noreferrer"><span class="tram-n">06</span><span class="tram-t" data-i18n="tram.t6">Presente su declaración</span><span class="tram-d" data-i18n="tram.d6">Cada mes si no aplica retención definitiva, y la anual en abril.</span><span class="tram-plazo" id="tramPlazo" data-i18n-js></span></a></li>
             </ol>
             <p class="tram-foot"><span data-i18n="tram.foot1">La e.firma se tramita con cita en</span> <a href="https://citas.sat.gob.mx/" target="_blank" rel="noopener noreferrer" data-i18n="tram.cita">citas.sat.gob.mx</a>. <span data-i18n="tram.foot6">Los trámites son gratuitos.</span></p>
         </div>
@@ -421,16 +522,18 @@
     <div class="container diag-wrap">
         <div class="diag-intro">
             <h2 data-i18n="diag.title">Diagnóstico fiscal</h2>
-            <p class="section-subtitle" data-i18n="diag.intro">Seleccione sus plataformas e ingresos aproximados. No pedimos datos personales (ni nombre, ni RFC, ni correo). Todo se procesa en su navegador.</p>
+            <p class="section-subtitle" data-i18n="diag.intro">Indique de dónde vienen sus ingresos, cómo le pagan y su rango mensual. No pedimos datos personales (ni nombre, ni RFC, ni correo). Todo se procesa en su navegador.</p>
         </div>
 
         <div class="diag-progress" aria-hidden="true"><span class="diag-seg done" data-seg="1"></span><span class="diag-seg" data-seg="2"></span><span class="diag-seg" data-seg="3"></span></div>
 
         <div id="diag-wizard">
-            <!-- PASO 1: Plataformas -->
+            <!-- PASO 1: Origen/relación y medio de cobro (dos ejes separados) -->
             <div class="diag-step active" data-step="1">
-                <p class="diag-question" data-i18n="diag.step1.question">¿En qué plataformas genera ingresos?</p>
-                <p class="diag-hint" data-i18n="diag.step1.hint">Puede seleccionar varias.</p>
+                <p class="diag-question" data-i18n="diag.step1.question">¿De dónde vienen sus ingresos y cómo le pagan?</p>
+                <p class="diag-hint" data-i18n="diag.step1.hint">Primero marque su origen o relación; abajo puede indicar el medio de cobro.</p>
+                <div class="q-block">
+                <p class="q-label" data-i18n="diag.step1.origenL">Origen o relación (elija al menos uno):</p>
                 <div class="platform-grid">
                     <button type="button" class="platform-btn" data-platform="meli" data-category="marketplace">
                         Mercado Libre
@@ -450,6 +553,12 @@
                     <button type="button" class="platform-btn" data-platform="airbnb" data-category="hospedaje">
                         Airbnb
                     </button>
+                    <button type="button" class="platform-btn" data-platform="directo" data-category="directo">
+                        <span data-i18n="diag.step1.directo">Venta o servicio directo</span>
+                    </button>
+                    <button type="button" class="platform-btn" data-platform="gestora" data-category="gestora">
+                        <span data-i18n="diag.step1.gestora">Factura periódica a empresa o gestora</span>
+                    </button>
                     <button type="button" class="platform-btn" data-platform="youtube" data-category="contenido">
                         YouTube
                     </button>
@@ -459,15 +568,36 @@
                     <button type="button" class="platform-btn" data-platform="freelance" data-category="freelance">
                         Freelance
                     </button>
-                    <button type="button" class="platform-btn" data-platform="paypal" data-category="pagos">
-                        PayPal / Wise
+                    <button type="button" class="platform-btn" data-platform="extranjero" data-category="extranjero">
+                        <span data-i18n="diag.step1.extranjero">Servicio a cliente en el extranjero</span>
                     </button>
                     <button type="button" class="platform-btn" data-platform="crypto" data-category="crypto">
                         Crypto (Binance, Bitso)
                     </button>
                     <button type="button" class="platform-btn" data-platform="otro" data-category="otro">
-                        <span data-i18n="diag.step1.other">Otra plataforma</span>
+                        <span data-i18n="diag.step1.other">Otra fuente</span>
                     </button>
+                </div>
+                </div>
+                <div class="q-block">
+                <p class="q-label" data-i18n="diag.step1.medioL">Cómo recibe el dinero (puede elegir varios):</p>
+                <div class="platform-grid">
+                    <button type="button" class="medio-btn" data-medio="app">
+                        <span data-i18n="diag.medio.app">En la propia plataforma</span>
+                    </button>
+                    <button type="button" class="medio-btn" data-medio="transferencia">
+                        <span data-i18n="diag.medio.transferencia">Transferencia (SPEI / DiMo / CoDi)</span>
+                    </button>
+                    <button type="button" class="medio-btn" data-medio="terminal">
+                        <span data-i18n="diag.medio.terminal">Tarjeta en terminal o liga de cobro</span>
+                    </button>
+                    <button type="button" class="medio-btn" data-medio="monedero">
+                        <span data-i18n="diag.medio.monedero">Monedero o servicio de pago (PayPal, Wise, IFPE)</span>
+                    </button>
+                    <button type="button" class="medio-btn" data-medio="efectivo">
+                        <span data-i18n="diag.medio.efectivo">Efectivo</span>
+                    </button>
+                </div>
                 </div>
                 <div class="diag-nav">
                     <span class="sel-count" id="selCount" hidden></span>
@@ -483,7 +613,7 @@
                 <div class="income-options">
                     <button type="button" class="income-btn" data-income="bajo" data-i18n="diag.step2.income1">Menos de $10,000 MXN al mes</button>
                     <button type="button" class="income-btn" data-income="medio" data-i18n="diag.step2.income2">Entre $10,000 y $25,000 MXN al mes</button>
-                    <button type="button" class="income-btn threshold-marker" data-income="umbral"><span data-i18n="diag.step2.income3">Entre $25,000 y $50,000 MXN al mes</span> <span class="threshold-tag" data-i18n="diag.step2.threshold">Cerca o por encima del umbral de $300K/año</span></button>
+                    <button type="button" class="income-btn threshold-marker" data-income="umbral"><span data-i18n="diag.step2.income3">Entre $25,000 y $50,000 MXN al mes</span> <span class="threshold-tag" id="thresholdTag" data-i18n="diag.step2.threshold">Cerca o por encima del umbral de $300K/año</span></button>
                     <button type="button" class="income-btn" data-income="alto" data-i18n="diag.step2.income4">Entre $50,000 y $150,000 MXN al mes</button>
                     <button type="button" class="income-btn" data-income="muy_alto" data-i18n="diag.step2.income5">Más de $150,000 MXN al mes</button>
                 </div>
@@ -607,6 +737,30 @@
                     <div class="faq-answer-inner" data-i18n="faq.a6">No hay costo. Fisco Abierto no vende cursos ni asesoría, y el diagnóstico no pide ni envía datos personales. Es un proyecto de portafolio profesional.</div>
                 </div>
             </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false"><span data-i18n="faq.q7">¿La Ley de Economía Digital de noviembre de 2026 prohíbe el efectivo o crea nuevos impuestos?</span><span class="faq-arrow" aria-hidden="true">▼</span></button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner" data-i18n="faq.a7">No. La Ley de Economía Digital para Pagos Digitales y Electrónicos (DOF 04-nov-2026, vigente desde el 5 de noviembre) no es una ley fiscal. No crea impuestos ni prohíbe el efectivo en comercios generales. Su artículo 13 faculta a Hacienda a designar sectores donde el pago digital podrá ser la única forma de pago. Por ahora, el Acuerdo 177/2026 (DOF 27-nov-2026) solo determinó el expendio al público de gasolinas y diésel y el cobro de peajes, con transición gradual y excepción por contingencias tecnológicas (art. 15).</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false"><span data-i18n="faq.q8">¿El SAT cobra impuestos por cada transferencia SPEI o el banco la reporta desde $15,000?</span><span class="faq-arrow" aria-hidden="true">▼</span></button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner" data-i18n="faq.a8">No existe un impuesto por transferir ni por recibir transferencias. El reporte mensual de $15,000 por institución aplica solo a depósitos en efectivo (art. 55, fracción IV LISR). Además, el último párrafo de ese artículo excluye las transferencias electrónicas y los traspasos. Por eso el banco no manda un reporte mensual automático de SPEI. Sin embargo, el movimiento sí queda registrado y el SAT puede requerir estados de cuenta en una revisión (arts. 32-B, fracción IV y 42 CFF, y art. 142, fracción IV LIC) o iniciar discrepancia fiscal si sus depósitos y gastos superan lo declarado (art. 91 LISR).</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false"><span data-i18n="faq.q9">¿Qué obligaciones aplican al cobrar con terminal de tarjeta o en una cuenta Nivel 2 Bis?</span><span class="faq-arrow" aria-hidden="true">▼</span></button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner" data-i18n="faq.a9">Una terminal o liga de cobro procesa pagos, pero no convierte su negocio en plataforma de intermediación. El proveedor descuenta su comisión más IVA y le emite CFDI por esa comisión. Por su parte, usted declara el precio bruto de la venta y emite CFDI individual o global según su régimen. Si reúne los demás requisitos de RESICO (art. 113-E LISR), el tope anual de ingresos sube a $5,000,000 desde el 1 de enero de 2027 (DOF 13-nov-2026). Las cuentas Nivel 2 Bis de Banxico (Circular 11/2026) fijan topes de 15,000 UDIS totales y 3,000 UDIS en efectivo al mes, pero no eximen de declarar los ingresos gravados.</div>
+                </div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false"><span data-i18n="faq.q10">Si trabaja de forma continua para una empresa o gestora y le piden facturar honorarios, ¿qué reglas aplican?</span><span class="faq-arrow" aria-hidden="true">▼</span></button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner"><span data-i18n="faq.a10a">Primero conviene distinguir la relación real, porque pedir factura o pagar por transferencia no la resuelve por sí solo. Si hay horario, instrucciones y supervisión, existe relación laboral subordinada (arts. 20, 21, 12 a 15 y 291-A LFT). En ese caso puede pedir orientación gratuita en</span> <a href="https://www.gob.mx/profedet" target="_blank" rel="noopener noreferrer" data-i18n="fte.profedet">PROFEDET</a><span data-i18n="faq.a10b">. Por otro lado, si presta servicios en las instalaciones de un prestatario del que obtuvo más del 50% de sus honorarios del año anterior, o elige la opción escrita ante una empresa, aplica asimilados a salarios sin IVA (art. 94, fracciones IV y V LISR y art. 14 LIVA). En cambio, si presta servicios personales independientes reales a una persona moral en México gravados al 16%, la empresa retiene 1.25% de ISR en RESICO (art. 113-J LISR) o 10% en servicios profesionales (art. 106 LISR). Además retiene dos terceras partes del IVA (art. 1o.-A, fracción II, inciso a) LIVA y art. 3, fracción I, inciso a) RLIVA).</span></div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -616,7 +770,7 @@
     <div class="container">
         <div class="newsletter-box reveal">
             <h2 data-i18n="newsletter.title">Newsletter</h2>
-            <p data-i18n="newsletter.description">Los cambios fiscales que afectan a quien gana dinero en plataformas, explicados sin tecnicismos.</p>
+            <p data-i18n="newsletter.description">Los cambios fiscales que afectan a quien cobra por pagos o plataformas digitales, explicados sin tecnicismos.</p>
             <div id="substack-embed">
                 <iframe class="substack-frame" src="https://fiscoabierto.substack.com/embed" title="Suscripción al newsletter de Fisco Abierto en Substack" height="150" loading="lazy"></iframe>
             </div>
@@ -641,17 +795,40 @@
         <p class="fuentes-lead" data-i18n="fte.lead">Lo que cita cada parte de esta página, completo, y las fechas en que se volvió a leer contra su fuente.</p>
 
         <details class="fuentes-bloque" id="fuentes-cifras">
-            <summary><span class="fuentes-nombre" data-i18n="fte.n.cifras">Cifras de la economía de plataformas</span><span class="fuentes-fecha" data-verificado="2026-11-26" data-verif-bloque="cifras" data-i18n-js></span></summary>
+            <summary><span class="fuentes-nombre" data-i18n="fte.n.cifras">Cifras sobre pagos y plataformas digitales</span><span class="fuentes-fecha" data-verificado="2026-12-02" data-verif-bloque="cifras" data-i18n-js></span></summary>
             <div class="fuentes-cuerpo">
                 <p data-i18n="fte.cifras.p">Cada cifra trae en su ficha la fuente oficial de donde sale.</p>
                 <h3 data-i18n="fte.historial">Historial de revisiones</h3>
                 <ol class="fuentes-historial">
+                    <li><time datetime="2026-12-02" data-fecha="2026-12-02" data-i18n-js>02-dic-2026</time><span data-i18n="fte.h.cifras.1202">Se sumaron las cifras de SPEI (Banxico 2025) y terminales de agregadores (CNBV 2025).</span></li>
                     <li><time datetime="2026-11-26" data-fecha="2026-11-26" data-i18n-js>26-nov-2026</time><span data-i18n="fte.h.cifras.1126">La informalidad laboral pasa al dato de octubre.</span></li>
                     <li><time datetime="2026-11-24" data-fecha="2026-11-24" data-i18n-js>24-nov-2026</time><span data-i18n="fte.h.cifras.1124">Se releyeron todas las cifras.</span></li>
                     <li><time datetime="2026-10-24" data-fecha="2026-10-24" data-i18n-js>24-oct-2026</time><span data-i18n="fte.h.cifras.1024">Se actualizaron los datos de septiembre.</span></li>
                     <li><time datetime="2026-10-14" data-fecha="2026-10-14" data-i18n-js>14-oct-2026</time></li>
                     <li><time datetime="2026-09-29" data-fecha="2026-09-29" data-i18n-js>29-sep-2026</time></li>
                     <li><time datetime="2026-07-29" data-fecha="2026-07-29" data-i18n-js>29-jul-2026</time></li>
+                </ol>
+            </div>
+        </details>
+
+        <details class="fuentes-bloque" id="fuentes-pagos">
+            <summary><span class="fuentes-nombre" data-i18n="fte.n.pagos">Pagos digitales, registros y honorarios</span><span class="fuentes-fecha" data-verificado="2026-12-02" data-verif-bloque="pagos" data-i18n-js></span></summary>
+            <div class="fuentes-cuerpo">
+                <dl class="fuentes-citas">
+                    <dt data-i18n="fte.pagos.t1">Marco de pagos digitales (no fiscal)</dt>
+                    <dd data-i18n="fte.pagos.d1">Ley de Economía Digital para Pagos Digitales y Electrónicos: DOF 04-nov-2026, nota 5803017 (arts. 1, 2 fr. VII, 11, 13 a 15, 19 y 20).</dd>
+                    <dd data-i18n="fte.pagos.d2">Acuerdo SHCP 177/2026: DOF 27-nov-2026, nota 5805731 (expendio al público de gasolinas y diésel y cobro de peajes; reglas sectoriales en 15 días hábiles).</dd>
+                    <dd data-i18n="fte.pagos.d3">Banxico Circulares 9/2026 (nota 5790862, homologación móvil SPEI al 14-dic-2026) y 11/2026 (nota 5790864, cuentas Nivel 2 Bis hasta 15,000 UDIS totales y 3,000 UDIS en efectivo), DOF 17-jun-2026.</dd>
+                    <dt data-i18n="fte.pagos.t2">Registros, depósitos y deducciones</dt>
+                    <dd data-i18n="fte.pagos.d4">LISR: arts. 7 (sistema financiero), 27 fr. III (pagos mayores a $2,000), 55 fr. IV y último párrafo (efectivo mayor a $15,000 vs transferencias), 90 (préstamos, donativos y premios mayores a $600,000), 91 (discrepancia fiscal), 113-E y 113-F (RESICO $5,000,000 desde 1-ene-2027, reforma DOF 13-nov-2026, nota 5803758) y 151 fr. I.</dd>
+                    <dd data-i18n="fte.pagos.d5">CFF arts. 30-B, 32-B fr. IV, 42 y 59 fr. III (reformado DOF 07-nov-2025); LIC art. 142 fr. IV (excepción fiscal al secreto bancario); Ley Fintech (LRITF) arts. 22 y 73 fr. IV.</dd>
+                    <dt data-i18n="fte.pagos.t3">Honorarios, asimilados, exportación y frontera laboral</dt>
+                    <dd data-i18n="fte.pagos.d6">LISR arts. 94 frs. IV y V, 106 párrafo quinto (10%) y 113-J (1.25% RESICO); LIVA arts. 1o.-A fr. II inciso a), 14 penúltimo párrafo y 29 fr. IV inciso i); Reglamento LIVA art. 3 fr. I inciso a) (dos terceras partes del IVA); LFT arts. 12 a 15, 20, 21 y 291-A.</dd>
+                </dl>
+                <p class="fuentes-textos"><span data-i18n="fte.pagos.enlaces">Textos y sitios oficiales:</span> <a href="https://www.dof.gob.mx/nota_detalle.php?codigo=5803017&amp;fecha=04/11/2026" target="_blank" rel="noopener noreferrer" data-i18n="fte.ley.led">Ley de Economía Digital</a>, <a href="https://www.dof.gob.mx/nota_detalle.php?codigo=5805731&amp;fecha=27/11/2026" target="_blank" rel="noopener noreferrer" data-i18n="fte.ley.a177">Acuerdo SHCP 177/2026</a>, <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LIC.pdf" target="_blank" rel="noopener noreferrer" data-i18n="fte.ley.lic">Ley de Instituciones de Crédito</a>, <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LRITF.pdf" target="_blank" rel="noopener noreferrer" data-i18n="fte.ley.lritf">Ley Fintech</a>, <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf" target="_blank" rel="noopener noreferrer" data-i18n="fte.ley.lft">Ley Federal del Trabajo</a>, <a href="https://www.gob.mx/profedet" target="_blank" rel="noopener noreferrer" data-i18n="fte.profedet">PROFEDET</a>.</p>
+                <h3 data-i18n="fte.historial">Historial de revisiones</h3>
+                <ol class="fuentes-historial">
+                    <li><time datetime="2026-12-02" data-fecha="2026-12-02" data-i18n-js>02-dic-2026</time><span data-i18n="fte.h.pagos.1202">Se incorporaron las cinco rutas de cobro digital, la tabla de registros y las fuentes de 2026-2027.</span></li>
                 </ol>
             </div>
         </details>

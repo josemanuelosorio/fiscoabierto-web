@@ -1,6 +1,6 @@
 # fiscoabierto.org
 
-Sitio de Fisco Abierto: herramienta fiscal gratuita de utilidad pública para quien genera ingresos en plataformas digitales en México (Mercado Libre, Uber, Airbnb, trabajo freelance y más). Informa; no asesora, no vende, no pide datos.
+Sitio de Fisco Abierto: herramienta fiscal gratuita de utilidad pública para quien cobra por pagos digitales en México (transferencias, terminales, plataformas digitales, honorarios y más). Informa; no asesora, no vende, no pide datos.
 
 ## Cómo se hace
 

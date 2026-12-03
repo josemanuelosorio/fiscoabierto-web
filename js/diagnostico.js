@@ -1,13 +1,14 @@
 // ==================== ESTADO ====================
 const state = {
     platforms: new Set(),
+    medios: new Set(),
     income: null,
     fiscal: null,
     factura: null
 };
 
-// ==================== SELECCIÓN PLATAFORMAS ====================
-document.querySelectorAll('.platform-btn, .income-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+// ==================== SELECCIÓN ORIGEN Y MEDIO DE COBRO ====================
+document.querySelectorAll('.platform-btn, .medio-btn, .income-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
 
 document.querySelectorAll('.platform-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -26,6 +27,21 @@ document.querySelectorAll('.platform-btn').forEach(btn => {
         const chip = document.getElementById('selCount');
         chip.hidden = state.platforms.size === 0;
         chip.textContent = state.platforms.size + ' \u2713';
+    });
+});
+
+document.querySelectorAll('.medio-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const m = btn.dataset.medio;
+        if (state.medios.has(m)) {
+            state.medios.delete(m);
+            btn.classList.remove('selected');
+            btn.setAttribute('aria-pressed', 'false');
+        } else {
+            state.medios.add(m);
+            btn.classList.add('selected');
+            btn.setAttribute('aria-pressed', 'true');
+        }
     });
 });
 
@@ -85,11 +101,43 @@ document.getElementById('btn-step1').addEventListener('click', () => goStep(2));
 document.getElementById('btn-step2').addEventListener('click', () => goStep(3));
 document.getElementById('btn-results').addEventListener('click', showResults);
 
+const CATS_PLATAFORMA = new Set(['marketplace', 'transporte', 'delivery', 'hospedaje']);
+
+function estadoPlataformas() {
+    let tienePlat = false, tieneOtras = false;
+    state.platforms.forEach(p => {
+        const btn = document.querySelector(`[data-platform="${p}"]`);
+        const c = btn ? btn.dataset.category : 'otro';
+        if (CATS_PLATAFORMA.has(c)) tienePlat = true;
+        else tieneOtras = true;
+    });
+    return { tienePlat, tieneOtras };
+}
+
+// El aviso del umbral de $300,000/ano (art. 113-B LISR) solo corresponde cuando
+// se eligio alguna plataforma de intermediacion; si viene mezclada con otras
+// fuentes, aclara que el rango conjunto no basta para aplicar el limite.
+function syncStep2Threshold() {
+    const btn = document.querySelector('.income-btn[data-income="umbral"]');
+    const tag = document.getElementById('thresholdTag');
+    if (!btn || !tag) return;
+    const { tienePlat, tieneOtras } = estadoPlataformas();
+    if (!tienePlat) {
+        tag.hidden = true;
+        btn.classList.remove('threshold-marker');
+        return;
+    }
+    tag.hidden = false;
+    btn.classList.add('threshold-marker');
+    tag.textContent = t(tieneOtras ? 'diag.step2.thresholdMix' : 'diag.step2.threshold');
+}
+
 let currentStep = 1;
 function goStep(n) {
     const wizard = document.getElementById('diag-wizard');
     wizard.dataset.dir = n < currentStep ? 'back' : 'fwd';
     currentStep = n;
+    if (n === 2) syncStep2Threshold();
     document.querySelectorAll('.diag-step').forEach(s => s.classList.remove('active'));
     document.querySelector(`.diag-step[data-step="${n}"]`).classList.add('active');
     document.getElementById('results').classList.remove('active');
@@ -101,10 +149,11 @@ function goStep(n) {
 
 function restartDiag() {
     state.platforms.clear();
+    state.medios.clear();
     state.income = null;
     state.fiscal = null;
     state.factura = null;
-    document.querySelectorAll('.platform-btn, .income-btn').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
+    document.querySelectorAll('.platform-btn, .medio-btn, .income-btn').forEach(b => { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
     document.getElementById('btn-step1').disabled = true;
     document.getElementById('btn-step2').disabled = true;
     document.getElementById('btn-results').disabled = true;
@@ -134,7 +183,7 @@ function restartDiag() {
 // del diccionario; aqui solo se traducen y se arma el DOM.
 
 // Respuestas en la forma que pide evaluarDiagnostico. La categoria de cada
-// plataforma vive en su boton (data-category).
+// origen vive en su boton (data-category); los medios van separados en r.medios.
 function respuestas() {
     const plataformas = Array.from(state.platforms);
     return {
@@ -142,6 +191,7 @@ function respuestas() {
             const btn = document.querySelector(`[data-platform="${p}"]`);
             return btn ? btn.dataset.category : 'otro';
         }),
+        medios: Array.from(state.medios),
         nPlataformas: plataformas.length,
         ingreso: state.income,
         fiscal: state.fiscal,
@@ -183,7 +233,7 @@ function renderResults() {
 
 // Los pasos son enlaces: se arman con nodos y textContent, no con HTML.
 // Titulo, descripcion y URL se leen de la rama de tramites del panel (unica
-// fuente); la factura solo vive aqui porque solo el diagnostico pregunta por ella.
+// fuente); la factura y PROFEDET viven aqui porque nacen del diagnostico.
 function renderPasos(ev) {
     const ul = document.getElementById('actions-list');
     ul.innerHTML = '';
@@ -192,6 +242,9 @@ function renderPasos(ev) {
         if (x.n === 'cfdi') {
             titulo = t('pasos.cfdiT'); desc = t('pasos.cfdiD');
             url = 'https://www.sat.gob.mx/portal/public/tramites/factura-electronica';
+        } else if (x.n === 'profedet') {
+            titulo = t('pasos.profedetT'); desc = t('pasos.profedetD');
+            url = 'https://www.gob.mx/profedet';
         } else {
             const a = document.querySelector('#tram-' + x.n + ' a');
             titulo = t('tram.t' + (+x.n)); desc = t('tram.d' + (+x.n)); url = a ? a.href : '#tramites';
@@ -229,24 +282,29 @@ function showResults() {
 // El diagnostico se arma en JS, asi que el barrido de data-i18n no lo alcanza
 // (mismo caso que el tabulador y el mapa: se re-renderiza al cambiar idioma).
 document.addEventListener('idioma', function() {
+    if (state.platforms.size > 0) syncStep2Threshold();
     if (document.getElementById('results').classList.contains('active')) renderResults();
 });
 
 // Las marcas se escriben igual en los dos idiomas; las demas se traducen.
 const NOMBRES_PLATAFORMA = {
-    meli: 'Mercado Libre', amazon: 'Amazon', uber: 'Uber', didi: 'DiDi', rappi: 'Rappi', airbnb: 'Airbnb', youtube: 'YouTube', tiktok: 'TikTok', paypal: 'PayPal/Wise'
+    meli: 'Mercado Libre', amazon: 'Amazon', uber: 'Uber', didi: 'DiDi', rappi: 'Rappi', airbnb: 'Airbnb', youtube: 'YouTube', tiktok: 'TikTok'
 };
 
 function renderProfileSummary() {
     const container = document.getElementById('profile-summary');
     const nombres = Array.from(state.platforms).map(p => NOMBRES_PLATAFORMA[p] || t('diag.plat.' + p));
     const negrita = p => '<strong>' + p + '</strong>';
-    const plataformas = nombres.length === 1 ? negrita(nombres[0])
-        : nombres.slice(0, -1).map(negrita).join(', ') + t('diag.y') + negrita(nombres[nombres.length - 1]);
+    const unir = lista => lista.length === 1 ? negrita(lista[0])
+        : lista.slice(0, -1).map(negrita).join(', ') + t('diag.y') + negrita(lista[lista.length - 1]);
+    const plataformas = unir(nombres);
+    const mediosLista = Array.from(state.medios).map(m => t('diag.medio.' + m));
+    const mediosTexto = mediosLista.length ? rellena(t('diag.perfilMedios'), { medios: unir(mediosLista) }) : '';
 
     container.innerHTML = rellena(t('diag.perfil'), {
         ingreso: t('diag.ingreso.' + state.income),
         plataformas: plataformas,
+        medios: mediosTexto,
         fiscal: t('diag.fiscal.' + state.fiscal),
         factura: t('diag.factura.' + state.factura)
     });

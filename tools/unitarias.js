@@ -200,8 +200,8 @@ test('calculadora: las tasas iniciales en los botones de actividad coinciden con
 
 const evaluarDiagnostico = require('../js/evaluacion.js');
 const translations = require('../js/datos/traducciones.js');
-const resp = (categorias, ingreso, fiscal, factura) =>
-  ({ categorias, nPlataformas: categorias.length, ingreso, fiscal, factura });
+const resp = (categorias, ingreso, fiscal, factura, medios = []) =>
+  ({ categorias, medios, nPlataformas: categorias.length, ingreso, fiscal, factura });
 
 test('diagnóstico: los umbrales de exposición en su borde exacto (8 alta, 5 media)', () => {
   // transporte 2 + umbral 3 + declara parcial 2 + factura algunas 1 = 8
@@ -252,18 +252,97 @@ test('diagnóstico: pasos en orden según la situación fiscal', () => {
   assert.deepEqual(ev.notas, ['pasos.contador', 'pasos.mapea']);
 });
 
+test('diagnóstico: el umbral de 300,000 del 113-B no aplica fuera de plataformas de intermediación', () => {
+  // Servicio a cliente en el extranjero con ingreso alto no dispara 113-B.
+  let ev = evaluarDiagnostico(resp(['extranjero'], 'alto', 'al_corriente', 'si_todas', ['monedero']));
+  assert.ok(!ev.obligaciones.includes('diag.ob.umbralRebasado'), 'extranjero no debe disparar umbral 113-B');
+  assert.ok(!ev.obligaciones.includes('diag.ob.umbralCerca'));
+  assert.ok(ev.obligaciones.includes('diag.ob.extranjero'));
+  assert.ok(ev.obligaciones.includes('diag.ob.resico'));
+  assert.ok(ev.visibilidad.includes('diag.ve.extranjero') && ev.visibilidad.includes('diag.ve.mMonedero'));
+  // Cobro directo + tarjeta en rango umbral tampoco dispara 113-B.
+  ev = evaluarDiagnostico(resp(['directo'], 'umbral', 'al_corriente', 'si_todas', ['terminal', 'efectivo']));
+  assert.ok(!ev.obligaciones.includes('diag.ob.umbralCerca'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.umbralMixto'));
+  assert.ok(ev.visibilidad.includes('diag.ve.mTerminal') && ev.visibilidad.includes('diag.ve.mEfectivo'));
+  assert.ok(ev.obligaciones.includes('diag.ob.resico'));
+  assert.ok(ev.obligaciones.includes('diag.ob.mensuales') && ev.obligaciones.includes('diag.ob.anual'));
+});
+
+test('diagnóstico: gestora sola no preclasifica; mezclada con plataforma condiciona el 113-B y conserva otros orígenes', () => {
+  // 1. Gestora sola + SPEI al corriente: solo orienta sobre los escenarios condicionados y PROFEDET; sin RESICO, mensuales, anual, sigueFacturando ni paso 06.
+  let ev = evaluarDiagnostico(resp(['gestora'], 'medio', 'al_corriente', 'si_todas', ['transferencia']));
+  assert.deepEqual(ev.obligaciones, ['diag.ob.gestoraRelacion', 'diag.ob.gestoraAsimilados', 'diag.ob.gestoraIndependiente']);
+  assert.ok(!ev.obligaciones.includes('diag.ob.resico'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.mensuales'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.anual'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.sigueFacturando'));
+  assert.ok(!ev.pasos.some(p => p.n === '06'), 'gestora sola al corriente no debe forzar paso 06');
+  assert.equal(ev.pasos[0].n, 'profedet', 'PROFEDET va primero para aclarar la relación');
+
+  // 1b. Regresión (#37a): gestora sola con factura='no'/'no_se' y fiscal='alta_sin_declarar' o 'ninguna'
+  // solo emite pasos neutrales de relación/constancia (sin facturar, cfdi ni paso 06).
+  for (const [fisc, fact] of [['alta_sin_declarar', 'no'], ['alta_sin_declarar', 'no_se'], ['ninguna', 'no'], ['declaro_parcial', 'algunas']]) {
+    const g = evaluarDiagnostico(resp(['gestora'], 'medio', fisc, fact, ['transferencia']));
+    assert.ok(!g.obligaciones.includes('diag.ob.facturar'), fisc + '/' + fact + ' no debe emitir facturar');
+    assert.ok(!g.obligaciones.includes('diag.ob.facturarTodo'), fisc + '/' + fact + ' no debe emitir facturarTodo');
+    assert.ok(!g.obligaciones.includes('diag.ob.pendientes'), fisc + '/' + fact + ' no debe emitir pendientes');
+    assert.ok(!g.obligaciones.includes('diag.ob.alta'), fisc + '/' + fact + ' no debe emitir alta');
+    assert.ok(g.obligaciones.includes('diag.ob.revisaSituacion'));
+    assert.ok(!g.pasos.some(p => p.n === 'cfdi' || p.n === '06' || p.n === '05' || p.n === '01'), fisc + '/' + fact + ' solo pasos neutrales');
+    assert.equal(g.pasos[0].n, 'profedet');
+    assert.ok(g.pasos.some(p => p.n === '04'));
+  }
+
+  // 2. Plataforma sola bajo umbral con cobro directo fuera de la app (SPEI, terminal, monedero o efectivo):
+  // conserva definitivo + aviso condicional platCobroDirecto + paso 06 para declarar cobros directos (art. 113-A párr. 4 LISR / 18-L y 18-M LIVA).
+  for (const medio of ['transferencia', 'terminal', 'monedero', 'efectivo']) {
+    ev = evaluarDiagnostico(resp(['marketplace'], 'bajo', 'al_corriente', 'si_todas', [medio]));
+    assert.ok(ev.obligaciones.includes('diag.ob.definitivo'), medio + ': conserva definitivo');
+    assert.ok(ev.obligaciones.includes('diag.ob.platCobroDirecto'), medio + ': emite platCobroDirecto');
+    assert.ok(ev.pasos.some(p => p.n === '06'), medio + ': cobro directo en plataforma requiere paso 06');
+  }
+
+  // 3. Plataforma + gestora (app + SPEI) bajo umbral: no excluye definitivo de golpe (gestora puede ser Cap. I), condiciona 113-B y platCobroDirecto.
+  ev = evaluarDiagnostico(resp(['marketplace', 'gestora'], 'medio', 'al_corriente', 'si_todas', ['app', 'transferencia']));
+  assert.ok(ev.obligaciones.includes('diag.ob.definitivoGestora'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.definitivoNo'));
+  assert.ok(ev.obligaciones.includes('diag.ob.platCobroDirecto'));
+  assert.ok(ev.obligaciones.includes('diag.ob.gestoraRelacion'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.resico'));
+  assert.ok(ev.pasos.some(p => p.n === 'profedet') && ev.pasos.some(p => p.n === '06'));
+
+  // 4. Regresión (#37b): plataforma + gestora con medio='app', ingreso='alto', al corriente:
+  // emite umbralMixto sin forzar mensuales, anual ni paso 06 solo por el rango conjunto.
+  ev = evaluarDiagnostico(resp(['marketplace', 'gestora'], 'alto', 'al_corriente', 'si_todas', ['app']));
+  assert.ok(ev.obligaciones.includes('diag.ob.umbralMixto'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.umbralRebasado'));
+  assert.ok(!ev.obligaciones.includes('diag.ob.mensuales'), 'rango conjunto con gestora no debe imponer mensuales');
+  assert.ok(!ev.obligaciones.includes('diag.ob.anual'), 'rango conjunto con gestora no debe imponer anual');
+  assert.ok(!ev.pasos.some(p => p.n === '06'), 'rango conjunto con gestora y solo app no debe imponer paso 06');
+
+  // 5. Plataforma + gestora + cobro directo confirmado: conserva definitivoNo y obligaciones del origen independiente confirmado.
+  ev = evaluarDiagnostico(resp(['marketplace', 'gestora', 'directo'], 'medio', 'al_corriente', 'si_todas', ['app', 'transferencia']));
+  assert.ok(ev.obligaciones.includes('diag.ob.definitivoNo'));
+  assert.ok(ev.obligaciones.includes('diag.ob.mensuales') && ev.obligaciones.includes('diag.ob.anual'));
+  assert.ok(ev.obligaciones.includes('diag.ob.sigueFacturando'));
+  assert.ok(ev.obligaciones.includes('diag.ob.gestoraRelacion'));
+});
+
 test('diagnóstico: toda clave que devuelve la evaluación existe, y todas se alcanzan', () => {
-  // Todas las respuestas posibles con dos y con tres plataformas.
-  const CATS = ['marketplace', 'transporte', 'delivery', 'hospedaje', 'contenido', 'freelance', 'pagos', 'crypto', 'otro'];
+  // Todas las respuestas posibles combinando orígenes y medios de cobro.
+  const CATS = ['marketplace', 'transporte', 'delivery', 'hospedaje', 'directo', 'gestora', 'contenido', 'freelance', 'extranjero', 'crypto', 'otro'];
+  const MEDIOS = [[], ['transferencia'], ['terminal', 'monedero', 'efectivo']];
   const vistas = new Set();
   for (const ingreso of ['bajo', 'medio', 'umbral', 'alto', 'muy_alto'])
     for (const fiscal of ['ninguna', 'alta_sin_declarar', 'declaro_parcial', 'al_corriente', 'no_se'])
       for (const factura of ['si_todas', 'algunas', 'no', 'no_se'])
-        for (const a of CATS) for (const b of CATS) for (const extra of [[], ['otro']]) {
-          const ev = evaluarDiagnostico(resp([a, b, ...extra], ingreso, fiscal, factura));
-          [...ev.visibilidad, ...ev.obligaciones, ...ev.notas, 'diag.nivel.' + ev.nivel,
-           ...ev.pasos.map(p => p.nota).filter(n => n && n !== 'plazo')].forEach(k => vistas.add(k));
-        }
+        for (const medios of MEDIOS)
+          for (const a of CATS) for (const b of CATS) for (const extra of [[], ['otro']]) {
+            const ev = evaluarDiagnostico(resp([a, b, ...extra], ingreso, fiscal, factura, medios));
+            [...ev.visibilidad, ...ev.obligaciones, ...ev.notas, 'diag.nivel.' + ev.nivel,
+             ...ev.pasos.map(p => p.nota).filter(n => n && n !== 'plazo')].forEach(k => vistas.add(k));
+          }
   for (const k of vistas) {
     assert.ok(k in translations.es, 'falta en ES: ' + k);
     assert.ok(k in translations.en, 'falta en EN: ' + k);
@@ -283,7 +362,7 @@ test('fuentes: cada enlace de bloque tiene su entrada, y cada entrada su fecha y
   const enlaces = [...html.matchAll(/class="fuente-ir" href="#([^"]+)"/g)].map(m => m[1]);
   const entradas = [...html.matchAll(/<details class="fuentes-bloque" id="([^"]+)">\s*<summary>.*?data-verificado="(\d{4}-\d{2}-\d{2})" data-verif-bloque="([^"]+)"/g)]
     .map(m => ({ id: m[1], fecha: m[2], bloque: m[3] }));
-  assert.equal(enlaces.length, 4, 'se esperaban cuatro bloques con enlace a sus fuentes');
+  assert.equal(enlaces.length, 5, 'se esperaban cinco bloques con enlace a sus fuentes');
   assert.deepEqual([...enlaces].sort(), entradas.map(e => e.id).sort(), 'los enlaces y las entradas no coinciden');
   assert.equal((html.match(/<details class="fuentes-bloque"/g) || []).length, entradas.length, 'una entrada no trae su fecha o su bloque');
   for (const e of entradas) {

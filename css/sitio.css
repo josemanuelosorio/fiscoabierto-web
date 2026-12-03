@@ -61,11 +61,13 @@ nav {
     transition: padding 0.25s ease;
 }
 nav .container {
+    max-width: 840px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* Al compactarse, la barra se expande de la columna de 720px
-       al ancho completo: el FA viaja hasta el borde izquierdo. */
+    gap: 20px;
+    /* Al compactarse, la barra se expande al ancho completo:
+       el FA viaja hasta el borde izquierdo. */
     transition: max-width 0.4s ease;
 }
 nav.shrunk .container { max-width: 1560px; }
@@ -242,8 +244,16 @@ nav.cta-on .nav-cta {
 
 /* LA SERIE: una escena a la vez, sin caja, directo sobre el fondo. El alto es
    fijo para que el titular no brinque al cambiar de escena. */
-.hero-serie { position: relative; }
-.serie { min-height: 420px; display: flex; flex-direction: column; justify-content: center; color: #FFFFFF; transition: opacity 0.4s; }
+.hero-serie { position: relative; min-height: 420px; display: flex; flex-direction: column; justify-content: center; }
+.hero-serie-etiqueta {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(94, 234, 212, 0.85);
+    margin: 0 0 12px;
+}
+.serie { min-height: 360px; display: flex; flex-direction: column; justify-content: flex-start; color: #FFFFFF; transition: opacity 0.4s; }
 .serie.sale { opacity: 0; }
 .serie-cita { font-size: 0.8rem; line-height: 1.4; color: rgba(255,255,255,0.75); }
 .serie-caso { font-family: var(--font-serif); font-size: 1.2rem; line-height: 1.4; color: rgba(255,255,255,0.88); margin-bottom: 20px; }
@@ -293,7 +303,7 @@ nav.cta-on .nav-cta {
     .serie-ley-claro { font-size: 1.24rem; }
     .serie-dia-nota { font-size: 1.18rem; }
 }
-@media (max-width: 350px) { .serie { min-height: 444px; } }
+@media (max-width: 350px) { .hero-serie { min-height: 444px; } .serie { min-height: 400px; } }
 .hero-cta {
     display: inline-block;
     background: #FFFFFF;
@@ -471,6 +481,7 @@ html { scroll-padding-top: 90px; }
 /* Entrada en cascada de las opciones: cada chip y cada fila llega
    con su propio compas, como el revelado de los resultados. */
 .diag-step.active .platform-btn,
+.diag-step.active .medio-btn,
 .diag-step.active .income-btn {
     animation: fadeSlideIn 0.35s ease-out backwards;
 }
@@ -486,6 +497,13 @@ html { scroll-padding-top: 90px; }
 .diag-step.active .platform-btn:nth-child(10) { animation-delay: 0.3s; }
 .diag-step.active .platform-btn:nth-child(11) { animation-delay: 0.33s; }
 .diag-step.active .platform-btn:nth-child(12) { animation-delay: 0.36s; }
+.diag-step.active .platform-btn:nth-child(13) { animation-delay: 0.39s; }
+.diag-step.active .platform-btn:nth-child(14) { animation-delay: 0.42s; }
+.diag-step.active .medio-btn:nth-child(1) { animation-delay: 0.04s; }
+.diag-step.active .medio-btn:nth-child(2) { animation-delay: 0.08s; }
+.diag-step.active .medio-btn:nth-child(3) { animation-delay: 0.12s; }
+.diag-step.active .medio-btn:nth-child(4) { animation-delay: 0.16s; }
+.diag-step.active .medio-btn:nth-child(5) { animation-delay: 0.2s; }
 .diag-step.active .income-btn:nth-child(1) { animation-delay: 0.05s; }
 .diag-step.active .income-btn:nth-child(2) { animation-delay: 0.1s; }
 .diag-step.active .income-btn:nth-child(3) { animation-delay: 0.15s; }
@@ -544,7 +562,8 @@ html { scroll-padding-top: 90px; }
     max-width: 620px;
     margin: 0 auto 26px;
 }
-.platform-btn {
+.platform-btn,
+.medio-btn {
     background: rgba(255,255,255,0.06);
     border: 1.5px solid rgba(255,255,255,0.12);
     border-radius: 8px;
@@ -554,22 +573,21 @@ html { scroll-padding-top: 90px; }
     font-size: 0.88rem;
     font-weight: 500;
     color: rgba(255,255,255,0.85);
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
     text-align: center;
 }
 @media (hover: hover) {
-.platform-btn:hover {
+.platform-btn:hover,
+.medio-btn:hover {
         border-color: rgba(94,234,212,0.4);
         background: rgba(94,234,212,0.08);
-        transform: translateY(-1px);
     }
 }
-.platform-btn.selected {
+.platform-btn.selected,
+.medio-btn.selected {
     border-color: #5EEAD4;
     background: rgba(94,234,212,0.15);
     color: #5EEAD4;
-    box-shadow: 0 0 20px rgba(94,234,212,0.1);
-    transform: scale(1.03);
 }
 /* Chips de texto, sin emojis. */
 
@@ -622,6 +640,7 @@ html { scroll-padding-top: 90px; }
     font-weight: 600;
     margin-top: 4px;
 }
+.threshold-tag[hidden] { display: none; }
 .income-btn.threshold-marker {
     border-color: rgba(251,191,36,0.4);
     background: transparent;
@@ -839,7 +858,7 @@ html { scroll-padding-top: 90px; }
 .results-panel.active .result-section:nth-of-type(3) { animation-delay: 0.44s; }
 
 /* Teclado visible */
-.platform-btn:focus-visible, .income-btn:focus-visible,
+.platform-btn:focus-visible, .medio-btn:focus-visible, .income-btn:focus-visible,
 .btn-next:focus-visible, .btn-prev:focus-visible, .btn-results:focus-visible {
     outline: 2px solid #5EEAD4;
     outline-offset: 2px;
@@ -848,6 +867,7 @@ html { scroll-padding-top: 90px; }
 @media (prefers-reduced-motion: reduce) {
     .diag-step.active,
     .diag-step.active .platform-btn,
+    .diag-step.active .medio-btn,
     .diag-step.active .income-btn,
     .results-panel.active .profile-summary,
     .results-panel.active .result-section { animation: none; }
@@ -1634,6 +1654,7 @@ a.chain-cite {
     line-height: 1.55;
     margin-top: 6px;
 }
+.pagos-section .container.blk-head-wrap,
 .calc-section .container.blk-head-wrap { max-width: 1080px; }
 @media (max-width: 760px) {
     .blk-head { grid-template-columns: 1fr; gap: 10px; }
@@ -2273,13 +2294,148 @@ a.lif-nombre:focus-visible { outline: 2px solid var(--color-accent); outline-off
     .btn-next, .btn-prev, .btn-results { padding: 12px 20px; }
 }
 
+/* --- Pagos digitales: cinco rutas y tabla de registros --- */
+.pagos-section { background: var(--color-bg); border-bottom: 1px solid var(--color-border); scroll-margin-top: 72px; }
+.pagos-section .container.pagos-wide { max-width: 1080px; }
+.pagos-acento { color: var(--color-accent); }
+.rutas-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 28px 0 36px;
+}
+.ruta-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ruta-card-ancha { grid-column: 1 / -1; }
+.ruta-cabeza { display: flex; align-items: baseline; gap: 10px; }
+.ruta-n {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+    flex-shrink: 0;
+}
+.ruta-t {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--color-text);
+    line-height: 1.3;
+}
+.ruta-cuerpo {
+    font-size: 0.88rem;
+    color: var(--color-text-secondary);
+    line-height: 1.62;
+}
+.ruta-cuerpo a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.ruta-ir {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    align-self: flex-start;
+}
+.medios-bloque {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+}
+.medios-titulo {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 14px;
+}
+.medios-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.medios-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    min-width: 540px;
+}
+.medios-tabla th,
+.medios-tabla td {
+    text-align: left;
+    vertical-align: top;
+    padding: 11px 12px 11px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+.medios-tabla th {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    border-bottom-color: #D6D3D1;
+}
+.medios-tabla td:first-child { font-weight: 600; color: var(--color-text); width: 26%; }
+.medios-tabla td:nth-child(2) { color: var(--color-text); width: 28%; }
+.medios-tabla td:nth-child(3) { color: var(--color-text-secondary); }
+.medios-celda-l { display: none; }
+.medios-tabla tbody tr:last-child td { border-bottom: 0; }
+.medios-nota {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.84rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+.pagos-section .fuente { margin-top: 20px; }
+@media (max-width: 760px) {
+    .rutas-grid { grid-template-columns: 1fr; }
+    .ruta-card-ancha { grid-column: auto; }
+    .medios-bloque { padding: 18px 16px; }
+}
+@media (max-width: 680px) {
+    .medios-tabla { min-width: 0; }
+    /* Mantiene thead accesible para lectores de pantalla mientras cada celda
+       muestra su rotulo traducido debajo del medio de pago. */
+    .medios-tabla thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .medios-tabla tbody, .medios-tabla tr, .medios-tabla td { display: block; width: auto; }
+    .medios-tabla tr { padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+    .medios-tabla tbody tr:last-child { border-bottom: 0; }
+    .medios-tabla td { padding: 3px 0; border-bottom: 0; }
+    .medios-tabla td:first-child { width: auto; font-size: 0.94rem; margin-bottom: 4px; }
+    .medios-tabla td:nth-child(2) { width: auto; font-size: 0.86rem; color: var(--color-text); margin-bottom: 4px; }
+    .medios-celda-l {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--color-accent);
+        margin-bottom: 1px;
+    }
+}
+
 /* PROSA JUSTIFICADA: los párrafos de texto corrido
    que no forman parte de un gráfico, como la transcripción bajo los
    videos, las entradillas, la calculadora, el FAQ y los resultados del
    diagnóstico. Con guiones silábicos para que en teléfono no se abran
    huecos entre palabras; en los bloques centrados la última línea
    sigue centrada. Los textos dentro de paneles y mapas no cambian. */
-.blk-lead, .calc-contexto, .calc-anual, .lif-lead, .calc-verdict,
+.blk-lead, .ruta-cuerpo, .medios-nota, .calc-contexto, .calc-anual, .lif-lead, .calc-verdict,
 .vid-text p, .faq-answer-inner, .profile-summary,
 #sat-visibility-list li, #obligations-list li,
 .newsletter-box p, #diagnostico .section-subtitle, .footer-fine {
